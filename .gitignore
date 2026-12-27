@@ -1,0 +1,28 @@
+# Next.js
+.next/
+out/
+node_modules/
+
+# Env files (DO NOT COMMIT — contains API keys)
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+
+# Asset tooling (Python venv for scripts/convert_characters.py) and raw source videos
+.venv-tools/
+assets-src/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+.vercel
