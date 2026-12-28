@@ -10,44 +10,53 @@ import { checkInColors } from "@/lib/moodConfig";
 import EntryTitleInput from "@/components/journal/EntryTitleInput";
 import VoiceInput from "@/components/journal/VoiceInput";
 import { useSpeechRecognition, appendTranscript } from "@/hooks/useSpeechRecognition";
+import DirectionPicker from "@/components/direction/DirectionPicker";
+import SavorView from "@/components/savor/SavorView";
+import type { ReflectDirection } from "@prisma/client";
 import type { MoodType, ReflectPayload } from "@/types";
 
 const GUIDED_PROMPTS: Record<string, string> = {
-  Anxious:    "What is making you feel anxious right now?",
-  Overwhelmed:"What feels like too much to handle right now?",
-  Calm:       "What helped you feel calm today?",
-  Sad:        "What's been weighing on your mind?",
-  Energetic:  "What's driving your energy today?",
-  Hopeful:    "What are you looking forward to?",
-  Happy:      "What made today feel good?",
-  Angry:      "What is making you angry right now?",
-  NotSure:    "Just write — describe what's going on in your own words.",
+  Anxious:     "What is making you feel anxious right now?",
+  Overwhelmed: "What feels like too much to handle right now?",
+  Calm:        "What helped you feel calm today?",
+  Sad:         "What's been weighing on your mind?",
+  Energetic:   "What's driving your energy today?",
+  Hopeful:     "What are you looking forward to?",
+  Happy:       "What made today feel good?",
+  Angry:       "What is making you angry right now?",
+  NotSure:     "Just write — describe what's going on in your own words.",
 };
 
 interface Props {
   mood: MoodType | "NotSure";
   onBack: () => void;
-  /** null when there is nothing to reflect on (empty entry) */
+  /**
+   * Called only when the user picks Reframe, so the parent can open InsightView.
+   * null = empty entry (no content to reflect on).
+   */
   onReflect: (payload: ReflectPayload | null) => void;
 }
 
-export default function WriteView({ mood, onBack, onReflect }: Props) {
-  const userId = useUserId();
-  const { saveEntry, saving, error } = useJournalEntry();
+/** Internal step within the write flow — no page navigation */
+type WriteStep =
+  | { kind: "write" }
+  | { kind: "direction"; payload: ReflectPayload }
+  | { kind: "savor";     payload: ReflectPayload };
 
-  const [title, setTitle] = useState(
-    mood === "NotSure" ? "My thoughts today" : `Feeling ${mood} today`
-  );
-  const [content, setContent] = useState("");
+export default function WriteView({ mood, onBack, onReflect }: Props) {
+  const userId  = useUserId();
+  const { saveEntry, saving, error } = useJournalEntry();
+  const [step, setStep] = useState<WriteStep>({ kind: "write" });
+
+  const [title,    setTitle]    = useState(mood === "NotSure" ? "My thoughts today" : `Feeling ${mood} today`);
+  const [content,  setContent]  = useState("");
   const [contexts, setContexts] = useState<string[]>([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { suggestions, loading: suggesting } = useContextSuggestions(content);
 
-  // Voice-to-text: finalized phrases are appended to the entry
   const speech = useSpeechRecognition({
     onFinal: (phrase) => setContent((prev) => appendTranscript(prev, phrase)),
   });
-  // While speaking, show the not-yet-final words inline as a live preview
   const displayText = speech.interim ? appendTranscript(content, speech.interim) : content;
 
   const prompt = GUIDED_PROMPTS[mood] ?? GUIDED_PROMPTS["Anxious"];
@@ -61,30 +70,70 @@ export default function WriteView({ mood, onBack, onReflect }: Props) {
     if (ta) { ta.style.height = "auto"; ta.style.height = `${ta.scrollHeight}px`; }
   }, [displayText]);
 
-  // Reset form when mood changes (new entry)
   useEffect(() => {
     setTitle(mood === "NotSure" ? "My thoughts today" : `Feeling ${mood} today`);
     setContent("");
     setContexts([]);
+    setStep({ kind: "write" });
   }, [mood]);
 
-  async function handleReflect() {
+  // ── Save entry → move to direction picker ──────────────────────────────────
+  async function handleSave() {
     if (!userId) return;
-    // Include words still being dictated, then end the session
     const text = displayText;
     speech.stop();
     if (!text.trim()) { onReflect(null); return; }
 
     const entry = await saveEntry({ title, content: text, mood, tags: contexts, userId });
-    if (entry) onReflect({ entryId: entry.id, entryText: text, mood, contexts });
+    if (entry) {
+      setStep({
+        kind: "direction",
+        payload: { entryId: entry.id, entryText: text, mood, contexts },
+      });
+    }
   }
 
+  // ── Direction chosen by DirectionPicker ────────────────────────────────────
+  function handleDirectionChosen(direction: ReflectDirection, payload: ReflectPayload) {
+    if (direction === "SAVOR") {
+      setStep({ kind: "savor", payload });
+    } else {
+      // REFRAME — hand off to parent which opens InsightView
+      onReflect(payload);
+    }
+  }
+
+  // ── Render: Savor step ─────────────────────────────────────────────────────
+  if (step.kind === "savor") {
+    return (
+      <SavorView
+        payload={step.payload}
+        onBack={() => setStep({ kind: "direction", payload: step.payload })}
+        onDone={onBack}
+      />
+    );
+  }
+
+  // ── Render: Direction picker step ──────────────────────────────────────────
+  if (step.kind === "direction") {
+    return (
+      <DirectionPicker
+        payload={step.payload}
+        userId={userId ?? ""}
+        onBack={() => setStep({ kind: "write" })}
+        onDirectionChosen={handleDirectionChosen}
+      />
+    );
+  }
+
+  // ── Render: Write step ─────────────────────────────────────────────────────
   return (
     <div className="flex flex-col min-h-dvh bg-cream pb-20 safe-top">
 
       <header className="flex items-center justify-between px-5 py-3">
         <button onClick={onBack} className="p-1" aria-label="Back">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-gray-700">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
+            className="w-5 h-5 text-gray-700">
             <path d="M19 12H5M12 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
@@ -123,7 +172,7 @@ export default function WriteView({ mood, onBack, onReflect }: Props) {
           ref={textareaRef}
           value={displayText}
           onChange={(e) => setContent(e.target.value)}
-          readOnly={speech.listening} // typing during dictation would fight the live transcript
+          readOnly={speech.listening}
           placeholder={speech.listening ? "Listening..." : "Start writing..."}
           aria-label="Journal entry"
           className="w-full text-[15px] text-gray-700 bg-transparent border-none outline-none resize-none leading-relaxed min-h-[120px]"
@@ -144,10 +193,12 @@ export default function WriteView({ mood, onBack, onReflect }: Props) {
           loadingSuggestions={suggesting}
         />
 
-        {error && <p className="text-xs text-red-500 mb-3 px-1">Failed to save: {error}</p>}
+        {error && (
+          <p className="text-xs text-red-500 mb-3 px-1">Failed to save: {error}</p>
+        )}
 
         <button
-          onClick={handleReflect}
+          onClick={handleSave}
           disabled={saving || !userId}
           className="w-full bg-green-deep text-white text-base font-medium py-4 rounded-full hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-opacity"
         >

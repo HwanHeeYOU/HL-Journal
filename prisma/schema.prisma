@@ -17,7 +17,36 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  entries   JournalEntry[]
+  entries          JournalEntry[]
+  checkIns         MoodCheckIn[]
+  reflectChoiceLogs ReflectChoiceLog[]
+  mongleProfile    MongleProfile?
+}
+
+// ─── Mood Check-in (page 1 — before writing) ─────────────────────────────────
+model MoodCheckIn {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  mood      Mood
+  // Optional fine-grained emotion tags (e.g. "긴장", "설렘", "무기력")
+  // Stored as free-text array; not validated against a fixed enum.
+  emotionTags String[]
+  // Intensity 0–100 (default 50 = neutral)
+  intensity   Int      @default(50)
+  // Optional one-liner note (max 120 chars enforced at API level)
+  note        String?
+
+  // Optional structured emotion intensities — shape:
+  // { joy?: number, calm?: number, sadness?: number, anxiety?: number }
+  // kept as Json so it can grow without a migration.
+  emotionIntensities Json?
+
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // A check-in may be linked to at most one journal entry (written later)
+  entry     JournalEntry?
 }
 
 // ─── Journal Entry ────────────────────────────────────────────────────────────
@@ -26,19 +55,36 @@ model JournalEntry {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  title     String
-  content   String
-  mood      Mood
-  tags      String[]   // e.g. ["Work", "Relationship"]
-  status    EntryStatus @default(DRAFT)
+  title   String
+  content String
+  mood    Mood
+  tags    String[]
+  status  EntryStatus @default(DRAFT)
 
-  userId    String
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Optional link back to the mood check-in that preceded this entry
+  checkInId String?      @unique
+  checkIn   MoodCheckIn? @relation(fields: [checkInId], references: [id])
 
-  insight   CBTInsight?
+  // Direction chosen by the user after saving (null = not yet chosen)
+  direction ReflectDirection?
+
+  // User's own note when choosing Savor (optional, max 280 chars at API level)
+  savorNote String?
+
+  // Set to true when the entry matched the crisis filter — AI calls are blocked
+  crisisFlag Boolean @default(false)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Reframe result (CBT/Socratic — existing pipeline)
+  insight CBTInsight?
+
+  // Savor result (Gratitude Lens direction — new)
+  savorResult SavorResult?
 }
 
-// ─── CBT Insight (RAG result linked to an entry) ─────────────────────────────
+// ─── CBT Insight (Reframe result — existing, unchanged) ──────────────────────
 model CBTInsight {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -46,12 +92,81 @@ model CBTInsight {
   // LLM-generated summary of the journal entry
   entrySummary String
 
-  // Retrieved book passages (stored as JSON array of BookInsight)
-  // Shape: [{ quote, source: { title, author, chapter, page }, whyItRelates, reflectionQuestion }]
+  // Retrieved book passages stored as JSON array of BookInsight.
+  // Shape: [{ chunk, source, label, kind, keyIdea, evidence,
+  //           whyItRelates, reflectionQuestion }]
   bookInsights Json
 
-  entryId   String       @unique
-  entry     JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId String       @unique
+  entry   JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+}
+
+// ─── Savor Result (Gratitude Lens direction — new) ───────────────────────────
+model SavorResult {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  // The confirmed lens from lens-bank.ts (e.g. "relationship.shared_energy")
+  lensId        String
+  // The rendered variant sentence shown to the user
+  lensStatement String
+  // The angle used (from ANGLES in lens-bank.ts)
+  angle         String
+  // Framework IDs that back this result
+  frameworkIds  String[]
+
+  // Full reflection log: question, options, acknowledgment, basis sources
+  // Shape mirrors the /api/savor response body for auditability.
+  reflectionLog Json
+
+  // User's confirmed answer to the savor question (set via PATCH /api/savor)
+  confirmedAnswer String?
+
+  entryId String       @unique
+  entry   JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+}
+
+// ─── Reflect Choice Log ───────────────────────────────────────────────────────
+// Records every direction choice, including rejections and corrections.
+// Used for UX improvement and future A/B analysis — never shown to users.
+model ReflectChoiceLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  entryId String
+
+  // Direction the user tapped first
+  chosenDirection ReflectDirection
+  // Direction after any correction (null if unchanged)
+  finalDirection  ReflectDirection?
+
+  // Did the user reject the AI suggestion (e.g. regenerated, switched direction)?
+  rejected     Boolean @default(false)
+  rejectReason String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Mongle Profile ───────────────────────────────────────────────────────────
+// MVP: only skinId is actively used. Other fields are present for future use.
+model MongleProfile {
+  id        String   @id @default(cuid())
+  updatedAt DateTime @updatedAt
+
+  // Active skin theme ID (matches DiscoveryTheme.id; "" = default cream)
+  skinId    String   @default("")
+
+  // ── Future / post-MVP fields ──────────────────────────────────────────────
+  // Accessory IDs currently equipped
+  equippedIds String[]
+  // Room item IDs hidden by the user
+  hiddenRoom  String[]
+  // Whether the user has switched to manual "custom" mode
+  customMode  Boolean @default(false)
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ─── Enums ────────────────────────────────────────────────────────────────────
@@ -71,4 +186,9 @@ enum EntryStatus {
   DRAFT
   IN_PROGRESS
   COMPLETED
+}
+
+enum ReflectDirection {
+  SAVOR
+  REFRAME
 }

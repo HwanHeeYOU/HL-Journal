@@ -2,6 +2,14 @@
 inclusion: always
 ---
 
+# Integrated HL Journal Rules
+
+- 모든 코드 수정 및 파일 생성은 HL-Journal 폴더 안에서만 진행한다.
+- gratitude-lens 폴더는 읽기 전용(참고용)으로만 사용한다. 절대로 수정하지 않는다.
+- 기술 스택은 Next.js + Prisma + PostgreSQL(Supabase) + Pinecone 구조를 유지한다.
+- gratitude-lens의 인증/DB 구조는 연동하지 않고, Lens Bank(관점·문장), 25개 감정 체계, Mongle 관련 에셋/로직만 이식한다.
+- 사용자 원본 저널과 AI 생성 결과(Reflection, Memory Echo)는 분리 저장한다.
+
 # HL Journal — Project Rules
 
 ## Tech Stack
