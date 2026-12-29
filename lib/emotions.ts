@@ -22,32 +22,32 @@ export interface EmotionFamily {
 
 export const EMOTION_FAMILIES: EmotionFamily[] = [
   {
-    key: "bright", title: "반짝 들뜨는 마음", color: "#E6B95E", soft: "#F6E5B8",
+    key: "bright", title: "Bright and lively", color: "#E6B95E", soft: "#F6E5B8",
     emotions: [
-      ["joy", "기쁨", .78, .62], ["excitement", "설렘", .72, .82], ["elation", "신남", .86, .88],
-      ["confidence", "자신감", .68, .55], ["pride", "자부심", .64, .61], ["interest", "흥미", .52, .57],
+      ["joy", "Joyful", .78, .62], ["excitement", "Excited", .72, .82], ["elation", "Elated", .86, .88],
+      ["confidence", "Confident", .68, .55], ["pride", "Proud", .64, .61], ["interest", "Interested", .52, .57],
     ],
   },
   {
-    key: "cozy", title: "포근히 머무는 마음", color: "#8FA879", soft: "#DDE7D1",
+    key: "cozy", title: "Warm and settled", color: "#8FA879", soft: "#DDE7D1",
     emotions: [
-      ["calm", "편안함", .72, -.72], ["satisfaction", "만족", .66, -.32], ["relief", "안도", .58, -.46],
-      ["gratitude", "감사", .78, -.28], ["love", "사랑", .88, -.12], ["tenderness", "애틋함", .56, -.22],
-      ["moved", "감동", .62, .08],
+      ["calm", "Calm", .72, -.72], ["satisfaction", "Satisfied", .66, -.32], ["relief", "Relieved", .58, -.46],
+      ["gratitude", "Grateful", .78, -.28], ["love", "Loving", .88, -.12], ["tenderness", "Tender", .56, -.22],
+      ["moved", "Moved", .62, .08],
     ],
   },
   {
-    key: "tense", title: "팽팽한 마음", color: "#B791B5", soft: "#E9DCE8",
+    key: "tense", title: "Tense and wired", color: "#B791B5", soft: "#E9DCE8",
     emotions: [
-      ["anxiety", "불안", -.64, .76], ["fear", "두려움", -.82, .86], ["anger", "분노", -.76, .82],
-      ["irritation", "짜증", -.56, .66], ["jealousy", "질투", -.64, .52], ["tension", "긴장", -.46, .72],
+      ["anxiety", "Anxious", -.64, .76], ["fear", "Afraid", -.82, .86], ["anger", "Angry", -.76, .82],
+      ["irritation", "Irritated", -.56, .66], ["jealousy", "Jealous", -.64, .52], ["tension", "Tense", -.46, .72],
     ],
   },
   {
-    key: "low", title: "가라앉는 마음", color: "#8FA7C5", soft: "#DCE5F0",
+    key: "low", title: "Low and heavy", color: "#8FA7C5", soft: "#DCE5F0",
     emotions: [
-      ["sadness", "슬픔", -.72, -.58], ["loneliness", "외로움", -.78, -.64], ["disappointment", "실망", -.62, -.38],
-      ["depression", "우울함", -.84, -.78], ["lethargy", "무기력", -.66, -.86], ["fatigue", "피곤", -.42, -.74],
+      ["sadness", "Sad", -.72, -.58], ["loneliness", "Lonely", -.78, -.64], ["disappointment", "Disappointed", -.62, -.38],
+      ["depression", "Depressed", -.84, -.78], ["lethargy", "Lethargic", -.66, -.86], ["fatigue", "Tired", -.42, -.74],
     ],
   },
 ];
@@ -71,7 +71,7 @@ export const EMOTIONS: EmotionDef[] = EMOTION_FAMILIES.flatMap((family) =>
 const BY_KEY = new Map(EMOTIONS.map((e) => [e.key, e]));
 
 export const MAX_CUSTOM = 8;
-export const MAX_CUSTOM_LEN = 14;
+export const MAX_CUSTOM_LEN = 20;
 /** 감정을 처음 눌렀을 때의 정도 */
 export const DEFAULT_INTENSITY = 50;
 
@@ -94,11 +94,11 @@ export function hasMoodData(moods: Moods | null | undefined): boolean {
 }
 
 export function intensityLabel(value: number): string {
-  if (value === 0) return "거의 없음";
-  if (value <= 25) return "조금";
-  if (value <= 50) return "어느 정도";
-  if (value <= 75) return "많이";
-  return "매우 많이";
+  if (value === 0) return "Hardly at all";
+  if (value <= 25) return "A little";
+  if (value <= 50) return "Somewhat";
+  if (value <= 75) return "A lot";
+  return "Very much";
 }
 
 /** 고른 감정 중 가장 강한 것 */

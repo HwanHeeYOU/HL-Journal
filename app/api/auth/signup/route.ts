@@ -10,9 +10,9 @@ export async function POST(req: NextRequest) {
   const name = cleanName(body?.name);
   const password = typeof body?.password === "string" ? body.password : "";
 
-  if (!name) return fail("이름을 입력해주세요.");
-  if (!email) return fail("이메일 주소를 다시 확인해주세요.");
-  if (password.length < MIN_PASSWORD || password.length > 200) return fail(`비밀번호는 ${MIN_PASSWORD}자 이상 입력해주세요.`);
+  if (!name) return fail("Please enter your name.");
+  if (!email) return fail("Please check the email address.");
+  if (password.length < MIN_PASSWORD || password.length > 200) return fail(`Please use a password of at least ${MIN_PASSWORD} characters.`);
 
   try {
     const user = await prisma.user.create({ data: { email, name, passwordHash: await hashPassword(password) } });
@@ -20,9 +20,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      return fail("이미 가입된 이메일이에요. 로그인해주세요.", 409);
+      return fail("This email already has an account. Please log in.", 409);
     }
     console.error("[signup]", err);
-    return fail("가입하지 못했어요. 잠시 후 다시 시도해주세요.", 500);
+    return fail("We couldn’t create your account. Please try again in a moment.", 500);
   }
 }

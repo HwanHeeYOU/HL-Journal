@@ -16,12 +16,12 @@ export const GET = () => NextResponse.json({ enabled: enabled() });
 
 /** POST /api/auth/sample { today } — 지어낸 일기가 든 새 계정을 만들고 로그인한다. AI는 부르지 않는다 */
 export async function POST(req: NextRequest) {
-  if (!enabled()) return fail("둘러보기가 꺼져 있어요.", 404);
+  if (!enabled()) return fail("The sample tour is turned off.", 404);
   const body = await req.json().catch(() => null);
   const today = cleanDate(body?.today);
-  if (!today) return fail("날짜를 다시 확인해주세요.");
+  if (!today) return fail("Please check the date.");
 
-  const user = await prisma.user.create({ data: { name: "하루", email: `${randomUUID()}${SAMPLE_DOMAIN}` } });
+  const user = await prisma.user.create({ data: { name: "Haru", email: `${randomUUID()}${SAMPLE_DOMAIN}` } });
   const base = new Date(`${today}T03:00:00Z`).getTime(); // 한국 시간 정오
 
   for (const s of SAMPLE_ENTRIES) {

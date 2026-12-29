@@ -97,7 +97,7 @@ export default function SwipeTabs({ index, onIndexChange, disabled = false, chil
   }
 
   return (
-    <div ref={containerRef} className="relative w-full h-dvh overflow-hidden">
+    <div ref={containerRef} className="relative w-full h-dvh overflow-clip">
       <motion.div
         className={cn("flex h-full", dragging && "select-none cursor-grabbing")}
         style={{ x, width: `${count * 100}%`, touchAction: "pan-y" }}

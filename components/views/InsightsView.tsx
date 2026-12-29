@@ -29,33 +29,33 @@ export default function InsightsView({ entries, today, onOpen }: Props) {
 
   return (
     <div className="min-h-full bg-cream px-5 pb-28 pt-5">
-      <h1 className="mb-3 text-[19px] text-gray-900">나의 인사이트</h1>
+      <h1 className="mb-3 text-[19px] text-gray-900">My insights</h1>
       <dl className="grid grid-cols-3 gap-2">
-        <Stat label="최근 7일 기록" value={`${entries.filter((e) => e.occurredOn >= weekKey).length}회`} />
-        <Stat label="기록한 날" value={`${recordedDays(entries)}일`} />
-        <Stat label="확인한 답변" value={`${answered.length}개`} />
+        <Stat label="Last 7 days" value={entries.filter((e) => e.occurredOn >= weekKey).length} />
+        <Stat label="Days written" value={recordedDays(entries)} />
+        <Stat label="Replies kept" value={answered.length} />
       </dl>
       {answered.length > 0 && (
-        <p className="mt-2.5 text-center text-[13px] text-gray-600">좋은 순간을 음미한 기록 {savored}개, 힘든 일을 다시 본 기록 {answered.length - savored}개</p>
+        <p className="mt-2.5 text-center text-[13px] text-gray-600">Savored a good moment {savored}×, reframed a hard one {answered.length - savored}×</p>
       )}
 
-      <Section title="마음의 흐름" note={withMood.length >= 2 ? `최근 ${Math.min(10, withMood.length)}번` : ""}>
+      <Section title="How it felt over time" note={withMood.length >= 2 ? `Last ${Math.min(10, withMood.length)} entries` : ""}>
         <Trend entries={withMood.slice(0, 10).reverse()} />
       </Section>
-      <Section title="자주 고른 감정" note={withMood.length >= 6 ? "최근 3번과 그 전 3번 비교" : ""}>
+      <Section title="Frequent feelings" note={withMood.length >= 6 ? "Last 3 entries vs. 3 before" : ""}>
         <TopEmotions list={withMood.map((e) => e.moods)} />
       </Section>
-      <Section title="감정 지도" note="원이 클수록 정도가 컸어요">
+      <Section title="Emotion map" note="Bigger means stronger">
         <EmotionMap list={withMood.map((e) => e.moods)} />
       </Section>
-      <Section title="나의 큰 발견" note={`같은 결의 렌즈 ${DISCOVER_AT}일이면 열려요`}>
+      <Section title="Big discoveries" note={`Opens after ${DISCOVER_AT} similar days`}>
         <Discoveries entries={entries} onOpen={onOpen} />
       </Section>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col-reverse rounded-2xl bg-white px-2 py-3 text-center shadow-sm">
       <dt className="mt-0.5 text-[11px] text-gray-500">{label}</dt>
@@ -82,8 +82,8 @@ const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-
 
 const W = 320, H = 150, L = 26, R = 12, T = 10, B = 22;
 const SERIES = [
-  { key: "positive", label: "좋은 마음", color: "#4A7C3F" },
-  { key: "negative", label: "힘든 마음", color: "#8A63B0" },
+  { key: "positive", label: "Good feelings", color: "#4A7C3F" },
+  { key: "negative", label: "Hard feelings", color: "#8A63B0" },
 ] as const;
 
 function Trend({ entries }: { entries: Entry[] }) {
@@ -91,7 +91,7 @@ function Trend({ entries }: { entries: Entry[] }) {
   const points = entries
     .map((e) => ({ day: e.occurredOn, ...valenceBalance(e.moods) }))
     .map((p) => ({ day: p.day, positive: Math.round(p.positive * 100), negative: Math.round(p.negative * 100) }));
-  if (points.length < 2) return <Empty>감정을 고른 기록이 두 번 이상 쌓이면<br />여기에 변화가 나타나요.</Empty>;
+  if (points.length < 2) return <Empty>Pick your feelings in two or more entries<br />to see how they change.</Empty>;
 
   const step = (W - L - R) / (points.length - 1);
   const x = (i: number) => L + i * step;
@@ -110,7 +110,7 @@ function Trend({ entries }: { entries: Entry[] }) {
           </span>
         ))}
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="기록마다 좋은 마음과 힘든 마음의 정도">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="Strength of good and hard feelings in each entry">
         {[0, 50, 100].map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#E7E5E0" strokeWidth={1} />
@@ -132,9 +132,9 @@ function Trend({ entries }: { entries: Entry[] }) {
         ))}
       </svg>
       <details className="mt-1 text-[12px] text-gray-600">
-        <summary className="cursor-pointer">숫자로 보기</summary>
+        <summary className="cursor-pointer">See the numbers</summary>
         <table className="mt-1.5 w-full text-center tabular-nums">
-          <thead><tr><th className="font-normal">날짜</th><th className="font-normal">좋은 마음</th><th className="font-normal">힘든 마음</th></tr></thead>
+          <thead><tr><th className="font-normal">Date</th><th className="font-normal">Good</th><th className="font-normal">Hard</th></tr></thead>
           <tbody>{points.map((q, i) => <tr key={i}><td>{short(q.day)}</td><td>{q.positive}</td><td>{q.negative}</td></tr>)}</tbody>
         </table>
       </details>
@@ -149,7 +149,7 @@ function TopEmotions({ list }: { list: Array<Moods | null> }) {
   const before = moodAverages(list.slice(3, 6));
   const customs = new Map<string, number>();
   list.forEach((m) => customEmotions(m).forEach((c) => customs.set(c, (customs.get(c) ?? 0) + 1)));
-  if (!top.length) return <Empty>감정을 골라 기록하면 자주 나타나는 마음이 보여요.</Empty>;
+  if (!top.length) return <Empty>Pick feelings when you write to see which ones come up most.</Empty>;
   const has = (part: Array<Moods | null>, key: string) => part.some((m) => selectedEmotions(m).some((e) => e.key === key));
   return (
     <>
@@ -162,20 +162,20 @@ function TopEmotions({ list }: { list: Array<Moods | null> }) {
           return (
             <li key={e.key}>
               <p className="mb-1 flex justify-between text-[13px] text-gray-800">
-                <span>{e.label} <span className="text-gray-500">{count}번</span></span>
-                <span className="tabular-nums text-gray-600">평균 {averages[e.key]}{both && delta !== 0 && ` (${delta > 0 ? "+" : ""}${delta})`}</span>
+                <span>{e.label} <span className="text-gray-500">{count}×</span></span>
+                <span className="tabular-nums text-gray-600">avg {averages[e.key]}{both && delta !== 0 && ` (${delta > 0 ? "+" : ""}${delta})`}</span>
               </p>
               <div className="h-2 rounded-r bg-gray-100"><div className="h-2 rounded-r" style={{ width: `${averages[e.key]}%`, background: e.color }} /></div>
             </li>
           );
         })}
       </ul>
-      {customs.size > 0 && <p className="mt-3 text-[12px] leading-relaxed text-gray-600">직접 적은 감정: {[...customs].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => (n > 1 ? `${c} ${n}번` : c)).join(", ")}</p>}
+      {customs.size > 0 && <p className="mt-3 text-[12px] leading-relaxed text-gray-600">In your own words: {[...customs].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => (n > 1 ? `${c} ${n}×` : c)).join(", ")}</p>}
     </>
   );
 }
 
-/** 가까운 감정끼리 원이 겹치면 이름이 가려지므로, 닿지 않을 만큼만 서로 민다 (300×230 상자 기준 %) */
+/** 가까운 감정끼리 이름이 겹치지 않을 만큼만 서로 민다. 이름이 가로로 길어서 좌우를 더 벌린다 (300×230 상자 기준 %) */
 function placeDots(defs: Array<{ key: string; valence: number; arousal: number }>, averages: Record<string, number>) {
   const [w, h] = [300, 230];
   const dots = defs.map((d) => ({ key: d.key, size: 18 + averages[d.key] * 0.22, x: (0.5 + d.valence * 0.38) * w, y: (0.5 - d.arousal * 0.38) * h }));
@@ -184,14 +184,14 @@ function placeDots(defs: Array<{ key: string; valence: number; arousal: number }
       for (let j = i + 1; j < dots.length; j++) {
         const [a, b] = [dots[i], dots[j]];
         const [dx, dy] = [b.x - a.x || 0.1, b.y - a.y || 0.1];
-        const gap = Math.hypot(dx, dy);
+        const gap = Math.hypot(dx * 0.62, dy);
         const push = (Math.max(30, (a.size + b.size) / 2 + 6) - gap) / 2;
         if (push <= 0) continue;
         a.x -= (dx / gap) * push; a.y -= (dy / gap) * push;
         b.x += (dx / gap) * push; b.y += (dy / gap) * push;
       }
     }
-    for (const d of dots) { d.x = Math.min(w - 34, Math.max(34, d.x)); d.y = Math.min(h - 32, Math.max(32, d.y)); }
+    for (const d of dots) { d.x = Math.min(w - 38, Math.max(38, d.x)); d.y = Math.min(h - 32, Math.max(32, d.y)); }
   }
   return dots.map((d) => ({ ...d, left: (d.x / w) * 100, top: (d.y / h) * 100 }));
 }
@@ -199,11 +199,11 @@ function placeDots(defs: Array<{ key: string; valence: number; arousal: number }
 function EmotionMap({ list }: { list: Array<Moods | null> }) {
   const defs = topEmotions(list, 10);
   const averages = moodAverages(list);
-  if (!defs.length) return <Empty>고른 감정이 긍정·부정, 활성·차분 위치에 나타나요.</Empty>;
+  if (!defs.length) return <Empty>The feelings you pick appear here by how pleasant and how active they are.</Empty>;
   return (
-    <div className="affect-preview" role="img" aria-label={`감정 지도: ${defs.map((d) => `${d.label} 평균 ${averages[d.key]}`).join(", ")}`}>
-      <span className="axis-label axis-top">활성</span><span className="axis-label axis-bottom">차분</span>
-      <span className="axis-label axis-left">힘든</span><span className="axis-label axis-right">좋은</span>
+    <div className="affect-preview" role="img" aria-label={`Emotion map: ${defs.map((d) => `${d.label} average ${averages[d.key]}`).join(", ")}`}>
+      <span className="axis-label axis-top">High energy</span><span className="axis-label axis-bottom">Low energy</span>
+      <span className="axis-label axis-left">Hard</span><span className="axis-label axis-right">Good</span>
       <i className="axis-horizontal" /><i className="axis-vertical" />
       {placeDots(defs, averages).map((p, i) => (
         <b key={p.key} className="affect-dot" style={{ ["--dot-size" as string]: `${p.size}px`, ["--dot-color" as string]: defs[i].color, left: `${p.left}%`, top: `${p.top}%` }}>{defs[i].label}</b>
@@ -217,7 +217,7 @@ function Discoveries({ entries, onOpen }: { entries: Entry[]; onOpen: (id: strin
   const progress = themes(entries);
   const found = progress.filter((t) => t.level >= 1).sort((a, b) => b.count - a.count);
   const growing = progress.filter((t) => t.level === 0 && t.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
-  if (!found.length && !growing.length) return <Empty>좋았던 순간의 답변을 확인할수록<br />내가 무엇에 고마워하는 사람인지 보여요.</Empty>;
+  if (!found.length && !growing.length) return <Empty>The more replies you keep,<br />the clearer it gets what you are grateful for.</Empty>;
 
   return (
     <div className="space-y-2">
@@ -229,9 +229,9 @@ function Discoveries({ entries, onOpen }: { entries: Entry[]; onOpen: (id: strin
             <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : t.id)} className="flex w-full items-center gap-3 rounded-2xl bg-cream p-3 text-left">
               <Mongle width={64} skinId={t.id} face="happy" />
               <span>
-                <span className="block text-[15px] text-gray-900">나는 {t.title}</span>
+                <span className="block text-[15px] text-gray-900">I’m {t.title}</span>
                 <span className="mt-0.5 block text-[12px] leading-snug text-gray-600">{t.line}</span>
-                <span className="mt-1 block text-[11px] text-green-deep">{t.count}일 모음 · {t.level >= 2 ? "깊어진 발견" : "새 스킨이 열렸어요"}</span>
+                <span className="mt-1 block text-[11px] text-green-deep">{t.count} days, {t.level >= 2 ? "a deeper discovery" : "new skin unlocked"}</span>
               </span>
             </button>
             {open && <ul className="mt-2 space-y-2 rounded-3xl bg-cream p-2">{mine.map((e) => <li key={e.id}><EntryCard entry={e} onOpen={() => onOpen(e.id)} /></li>)}</ul>}
@@ -243,7 +243,7 @@ function Discoveries({ entries, onOpen }: { entries: Entry[]; onOpen: (id: strin
           <span className="flex gap-1" aria-hidden="true">
             {Array.from({ length: t.next ?? 0 }, (_, i) => <i key={i} className={cn("h-2.5 w-2.5 rounded-full border border-green-progress", i < t.count && "bg-green-progress")} />)}
           </span>
-          ‘{t.clue}’ 렌즈가 {t.count}일 모였어요. {(t.next ?? 0) - t.count}일 더 모이면 큰 발견이에요.
+          “{t.clue}” on {t.count} {t.count === 1 ? "day" : "days"}. {(t.next ?? 0) - t.count} more for a big discovery.
         </div>
       ))}
     </div>

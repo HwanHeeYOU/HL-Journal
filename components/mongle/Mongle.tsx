@@ -21,7 +21,7 @@ export default function Mongle({ width = 142, className, accessories, newAccesso
   return (
     <div
       role="img"
-      aria-label="몽글"
+      aria-label="Mongle"
       className={cn("shrink-0 [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible", className)}
       style={{ width, height: Math.round((width * 112) / 150) }}
       dangerouslySetInnerHTML={{ __html: html }}

@@ -18,7 +18,7 @@ export async function GET() {
   const m = await prisma.mongleProfile.findUnique({ where: { userId: user.id } });
   const me: Me = {
     id: user.id,
-    name: user.name ?? "나",
+    name: user.name ?? "Me",
     email: user.email ?? "",
     isSample: Boolean(user.email?.endsWith(SAMPLE_DOMAIN)),
     mongle: {
@@ -36,20 +36,20 @@ export async function PATCH(req: NextRequest) {
   const user = await getUser();
   if (!user) return unauthorized();
   const body = await req.json().catch(() => null);
-  if (!body) return fail("요청을 읽지 못했어요.");
+  if (!body) return fail("We couldn’t read that request.");
 
   if (body.name !== undefined) {
     const name = cleanName(body.name);
-    if (!name) return fail("이름을 입력해주세요.");
+    if (!name) return fail("Please enter your name.");
     await prisma.user.update({ where: { id: user.id }, data: { name } });
   }
 
   if (body.password) {
     const next = typeof body.password.next === "string" ? body.password.next : "";
     if (!(await verifyPassword(String(body.password.current ?? ""), user.passwordHash))) {
-      return fail("지금 비밀번호가 맞지 않아요.", 403);
+      return fail("The current password isn’t right.", 403);
     }
-    if (next.length < MIN_PASSWORD || next.length > 200) return fail(`비밀번호는 ${MIN_PASSWORD}자 이상 입력해주세요.`);
+    if (next.length < MIN_PASSWORD || next.length > 200) return fail(`Please use a password of at least ${MIN_PASSWORD} characters.`);
     await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(next) } });
     await endOtherSessions(user.id);
   }

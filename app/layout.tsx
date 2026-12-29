@@ -8,12 +8,12 @@ const gowun = Gowun_Dodum({ weight: "400", subsets: ["latin"], variable: "--font
 
 export const metadata: Metadata = {
   title: "HL Journal",
-  description: "좋은 날은 더 깊이, 힘든 날은 다르게 볼 수 있게 돕는 감사일기",
+  description: "A gratitude journal that helps you savor the good days and see the hard days another way",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={gowun.variable}>
+    <html lang="en" className={gowun.variable}>
       <body className="gl">{children}</body>
     </html>
   );

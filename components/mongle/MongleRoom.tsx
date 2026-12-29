@@ -63,7 +63,7 @@ export default function MongleRoom({ days, look, skinId, hiddenRoom, celebration
         </div>
         {celebration && <Note c={celebration} />}
       </div>
-      <button type="button" className="closet-button" onClick={onOpenCloset}>꾸미기</button>
+      <button type="button" className="closet-button" onClick={onOpenCloset}>Dress up</button>
     </div>
   );
 }
@@ -75,10 +75,10 @@ function Note({ c }: { c: Celebration }) {
   if (!item && !room && !theme) return null;
   return (
     <div className="celebrate-note" role="status">
-      {theme && <p><b>{c.discovery!.level >= 2 ? "깊어진 발견!" : "큰 발견!"}</b> 나는 {theme.title}</p>}
-      {theme && c.discovery!.level === 1 && <p>{getSkin(theme.id).name} 스킨이 열렸어요</p>}
-      {item && <p>{c.isNew ? <><b>새 소품!</b> {item.name}</> : <>오늘의 소품 · <b>{item.name}</b></>}</p>}
-      {room && <p><b>{room.days}일째 선물</b> · {room.name}</p>}
+      {theme && <p><b>{c.discovery!.level >= 2 ? "A deeper discovery!" : "A big discovery!"}</b> I’m {theme.title}</p>}
+      {theme && c.discovery!.level === 1 && <p>You unlocked {getSkin(theme.id).name}</p>}
+      {item && <p>{c.isNew ? <><b>New!</b> {item.name}</> : <>Today’s item: <b>{item.name}</b></>}</p>}
+      {room && <p><b>Day {room.days} gift:</b> {room.name}</p>}
     </div>
   );
 }

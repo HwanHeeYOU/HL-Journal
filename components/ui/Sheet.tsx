@@ -45,7 +45,7 @@ export default function Sheet({ open, title, onClose, children }: Props) {
           >
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
               <h2 className="text-[17px] text-gray-900">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="닫기" className="-mr-2 p-2 text-2xl leading-none text-gray-500">×</button>
+              <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 p-2 text-2xl leading-none text-gray-500">×</button>
             </div>
             <div className="overflow-y-auto px-5 pb-8">{children}</div>
           </motion.section>

@@ -79,7 +79,7 @@ export async function getUser(): Promise<User | null> {
 }
 
 export const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
-export const unauthorized = () => fail("로그인이 필요해요.", 401);
+export const unauthorized = () => fail("Please log in.", 401);
 
 export function normalizeEmail(raw: unknown): string | null {
   const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";

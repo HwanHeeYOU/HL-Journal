@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-const PRESETS = ["사람", "장소", "활동"];
+const PRESETS = ["People", "Places", "Activities"];
 const MAX_ITEMS = 8;
 const MAX_LEN = 40;
 
@@ -65,14 +65,14 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
   return (
     <section className="mt-4 mb-3">
       <div className="flex items-center justify-between mb-2">
-        <p className="text-sm font-medium text-gray-800">무엇에 대한 이야기인가요?</p>
+        <p className="text-sm font-medium text-gray-800">What is this about?</p>
         <button
           type="button"
           onClick={() => (adding ? setAdding(false) : openInput())}
           className="text-xs text-gray-500 underline"
           aria-expanded={adding}
         >
-          {adding ? "닫기" : "직접 추가"}
+          {adding ? "Close" : "Add my own"}
         </button>
       </div>
 
@@ -108,7 +108,7 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
               <button
                 type="button"
                 onClick={() => remove(item)}
-                aria-label={`${item} 빼기`}
+                aria-label={`Remove ${item}`}
                 className="w-4 h-4 flex items-center justify-center rounded-full hover:bg-white/60"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} className="w-3 h-3">
@@ -131,7 +131,7 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
             className="overflow-hidden"
           >
             <div className="flex items-center gap-2 mt-2.5">
-              <label htmlFor="context-input" className="sr-only">태그 직접 쓰기</label>
+              <label htmlFor="context-input" className="sr-only">Write a tag</label>
               <input
                 id="context-input"
                 ref={inputRef}
@@ -140,7 +140,7 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
                 onKeyDown={(e) => { if (e.key === "Escape") setAdding(false); }}
                 maxLength={MAX_LEN + 1}
                 disabled={atLimit}
-                placeholder={atLimit ? "더 넣을 수 없어요" : "예: 동아리, 산책"}
+                placeholder={atLimit ? "No more tags can be added" : "e.g. club, walk"}
                 className="flex-1 px-3.5 py-2 rounded-full text-sm bg-white border border-gray-200 outline-none focus:border-tag-green placeholder:text-gray-300"
               />
               <button
@@ -148,7 +148,7 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
                 disabled={!normalizeItem(draft) || atLimit}
                 className="px-4 py-2 rounded-full text-sm font-medium bg-green-deep text-white disabled:opacity-40"
               >
-                추가
+                Add
               </button>
             </div>
           </motion.form>
@@ -167,10 +167,10 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
             >
               <div className="flex items-center gap-1.5 mb-1.5">
                 <p className="text-[11px] text-gray-500">
-                  이런 태그는 어때요?
+                  How about these tags?
                 </p>
                 {loadingSuggestions && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-tag-green animate-pulse" aria-label="태그를 찾는 중" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-tag-green animate-pulse" aria-label="Looking for tags" />
                 )}
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -180,7 +180,7 @@ export default function ContextSection({ contexts, onChange, suggestions, loadin
                     type="button"
                     onClick={() => add(chip)}
                     disabled={atLimit}
-                    aria-label={`${chip} 태그 넣기`}
+                    aria-label={`Add tag ${chip}`}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm border border-dashed border-tag-green/60 text-tag-green bg-white/70 hover:bg-tag-green-bg transition-colors disabled:opacity-40"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="w-3 h-3">

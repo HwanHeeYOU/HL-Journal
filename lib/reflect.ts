@@ -39,7 +39,7 @@ const clean = (s: unknown, max: number) =>
 
 /** 질문 모양이 아니면 보여 주지 않는다 */
 function cleanQuestion(s: unknown): string {
-  const q = clean(s, 160).replace(/？$/u, "?");
+  const q = clean(s, 240).replace(/？$/u, "?");
   return q.endsWith("?") ? q : "";
 }
 
@@ -90,7 +90,7 @@ async function makeSavor(entry: FullEntry, text: string, moods: Moods | null, ev
   if (!r) throw new Error("Savor: no valid lens in model output");
 
   const log: SavorLog = {
-    acknowledgment: clean(r.acknowledgment, 140),
+    acknowledgment: clean(r.acknowledgment, 220),
     question: cleanQuestion(r.question),
     evidence,
     switched,
@@ -124,11 +124,11 @@ async function makeReframe(
     { systemInstruction: reframeInstruction(tone), schema: REFRAME_SCHEMA, temperature: 0.5, maxOutputTokens: 2048, timeoutMs: 20_000 }
   );
   if (llm.safety === "crisis") throw new CrisisError();
-  const view = clean(llm.view, 260);
+  const view = clean(llm.view, 380);
   if (!view) throw new Error("Reframe: empty view");
 
   const chunk = chunks.find((c) => c.id === llm.referenceId); // 모델이 지어낸 id는 버린다
-  const idea = clean(llm.keyIdea, 160);
+  const idea = clean(llm.keyIdea, 260);
   const log: ReframeLog = {
     version: REFRAME_VERSION,
     view,
@@ -142,7 +142,7 @@ async function makeReframe(
     reflectionAnswer: null,
   };
   const data = {
-    entrySummary: clean(llm.acknowledgment, 140),
+    entrySummary: clean(llm.acknowledgment, 220),
     bookInsights: log as unknown as Prisma.InputJsonValue,
     confirmedText: null,
     confirmedAt: null,

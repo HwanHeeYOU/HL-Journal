@@ -71,11 +71,11 @@ export default function WriteFlow({ today, skinId, draft, onDraft, onEntry, onCl
     <div ref={topRef} className="min-h-dvh bg-cream pb-10 pt-2">
       {step.kind === "emotion" && (
         <>
-          <ScreenHeader title="지금 어떤 마음인가요?" onBack={() => onClose(null)} />
+          <ScreenHeader title="How are you feeling?" onBack={() => onClose(null)} />
           <main className="px-5">
             <EmotionPicker moods={draft.moods} onChange={(moods) => onDraft({ ...draft, moods })} />
             <button type="button" onClick={() => setStep({ kind: "write" })} className="mt-5 w-full rounded-full bg-green-deep py-4 text-[16px] text-white">
-              {hasMoodData(draft.moods) ? "이 마음과 함께 쓰기" : "감정은 건너뛰고 쓰기"}
+              {hasMoodData(draft.moods) ? "Write with these feelings" : "Skip and write"}
             </button>
           </main>
         </>
@@ -102,14 +102,14 @@ export default function WriteFlow({ today, skinId, draft, onDraft, onEntry, onCl
         <main className="flex min-h-[80dvh] flex-col items-center justify-center px-6 text-center">
           <Mongle width={120} skinId={skinId} />
           <p className="mb-6 mt-4 text-[15px] leading-relaxed text-gray-700">{step.message}</p>
-          <button type="button" onClick={() => think(step.entry)} className="w-full rounded-full bg-green-deep py-3.5 text-[15px] text-white">다시 해 보기</button>
-          <button type="button" onClick={() => onClose(step.entry)} className="mt-2 w-full py-3 text-sm text-gray-600 underline underline-offset-4">오늘은 일기만 남기기</button>
+          <button type="button" onClick={() => think(step.entry)} className="w-full rounded-full bg-green-deep py-3.5 text-[15px] text-white">Try again</button>
+          <button type="button" onClick={() => onClose(step.entry)} className="mt-2 w-full py-3 text-sm text-gray-600 underline underline-offset-4">Keep just the diary today</button>
         </main>
       )}
 
       {step.kind === "answer" && (
         <>
-          <ScreenHeader title="몽글의 답장" onBack={() => onClose(step.entry)} />
+          <ScreenHeader title="A note from Mongle" onBack={() => onClose(step.entry)} />
           <main className="px-5 pt-2">
             <AnswerCard
               key={step.entry.reflection!.direction}
@@ -155,14 +155,14 @@ function WriteStep({ draft, today, onDraft, onBack, onSaved }: {
       const res = await api<{ entry: Entry }>("/api/entries", "POST", { content: shown, tags: draft.tags, moods: draft.moods, occurredOn: today });
       onSaved(res.entry); // 서버가 저장했다고 답한 뒤에만 다음으로 간다
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401 ? "로그인이 풀렸어요. 쓰던 글을 복사해 둔 뒤 새로고침해서 다시 로그인해주세요." : (err as Error).message);
+      setError(err instanceof ApiError && err.status === 401 ? "You’ve been logged out. Copy what you wrote, then refresh and log in again." : (err as Error).message);
       setSaving(false);
     }
   }
 
   return (
     <>
-      <ScreenHeader title="오늘의 일기" onBack={onBack} />
+      <ScreenHeader title="Today’s diary" onBack={onBack} />
       <main className="px-5">
         <textarea
           ref={areaRef}
@@ -170,23 +170,23 @@ function WriteStep({ draft, today, onDraft, onBack, onSaved }: {
           onChange={(e) => onDraft({ ...draft, content: e.target.value })}
           readOnly={speech.listening}
           maxLength={4000}
-          aria-label="일기"
-          placeholder="오늘 있었던 일을 편하게 적어요. 좋았던 일도, 속상했던 일도 괜찮아요."
+          aria-label="Diary"
+          placeholder="Write freely about your day. The good parts and the hard parts are both welcome."
           className="mb-3 min-h-[220px] w-full resize-none rounded-3xl bg-white p-5 text-[17px] leading-[1.8] text-gray-900 shadow-sm outline-none placeholder:text-gray-400"
         />
         <VoiceInput supported={speech.supported} listening={speech.listening} elapsed={speech.elapsed} error={speech.error} onToggle={speech.toggle} />
         <ContextSection contexts={draft.tags} onChange={(tags) => onDraft({ ...draft, tags })} suggestions={suggestions} loadingSuggestions={loading} />
         {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p>}
         <button type="button" disabled={!ready || saving} onClick={save} className="mt-5 w-full rounded-full bg-green-deep py-4 text-[16px] text-white disabled:opacity-40">
-          {saving ? "저장하는 중..." : "다 썼어요"}
+          {saving ? "Saving..." : "Done"}
         </button>
-        <p className="mt-3 text-center text-xs leading-relaxed text-gray-500">태그와 답장을 만들 때 일기를 AI(Google Gemini)에 보내요.<br />전화번호와 이메일은 가리고 보내요.</p>
+        <p className="mt-3 text-center text-xs leading-relaxed text-gray-500">Your diary is sent to an AI (Google Gemini) to suggest tags and write a reply. Phone numbers and emails are hidden first.</p>
       </main>
     </>
   );
 }
 
-const LINES = ["일기를 천천히 읽고 있어요", "어떤 마음이 컸는지 살펴보고 있어요", "답장을 쓰고 있어요"];
+const LINES = ["Reading your diary slowly", "Looking at which feelings were strongest", "Writing a reply"];
 
 function Thinking({ skinId }: { skinId: string }) {
   const [i, setI] = useState(0);

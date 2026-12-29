@@ -56,16 +56,16 @@ export interface MongleSkin {
 }
 
 export const SKINS: MongleSkin[] = [
-  { id: "",        name: "기본 크림 몽글",  stops: ["#FFF9E9", "#F8DEC0", "#F2CDAA"] },
-  { id: "talk",    name: "복숭아 몽글",    stops: ["#FFF0EA", "#F8D2C6", "#F0B7A8"] },
-  { id: "together",name: "햇살 몽글",      stops: ["#FFF8DA", "#F6E3A3", "#EDD07E"] },
-  { id: "warmth",  name: "장미 몽글",      stops: ["#FFF0F3", "#F6D3DB", "#EDB8C5"] },
-  { id: "giving",  name: "살구 몽글",      stops: ["#FFF2E0", "#F8D7AF", "#F0BF8E"] },
-  { id: "focus",   name: "새싹 몽글",      stops: ["#F5F9EA", "#DDE7C6", "#C6D5A8"] },
-  { id: "explore", name: "하늘 몽글",      stops: ["#EFF6FC", "#D1E2F0", "#B7CFE5"] },
-  { id: "joy",     name: "라벤더 몽글",    stops: ["#F7F2FC", "#E0D6EF", "#CCBEE4"] },
-  { id: "rest",    name: "민트 몽글",      stops: ["#EFF9F2", "#D1E9D8", "#B6DAC2"] },
-  { id: "self",    name: "라테 몽글",      stops: ["#FBF4EB", "#EBD8C4", "#DDC3A8"] },
+  { id: "",        name: "Cream Mongle",  stops: ["#FFF9E9", "#F8DEC0", "#F2CDAA"] },
+  { id: "talk",    name: "Peach Mongle",    stops: ["#FFF0EA", "#F8D2C6", "#F0B7A8"] },
+  { id: "together",name: "Sunshine Mongle",      stops: ["#FFF8DA", "#F6E3A3", "#EDD07E"] },
+  { id: "warmth",  name: "Rose Mongle",      stops: ["#FFF0F3", "#F6D3DB", "#EDB8C5"] },
+  { id: "giving",  name: "Apricot Mongle",      stops: ["#FFF2E0", "#F8D7AF", "#F0BF8E"] },
+  { id: "focus",   name: "Sprout Mongle",      stops: ["#F5F9EA", "#DDE7C6", "#C6D5A8"] },
+  { id: "explore", name: "Sky Mongle",      stops: ["#EFF6FC", "#D1E2F0", "#B7CFE5"] },
+  { id: "joy",     name: "Lavender Mongle",    stops: ["#F7F2FC", "#E0D6EF", "#CCBEE4"] },
+  { id: "rest",    name: "Mint Mongle",      stops: ["#EFF9F2", "#D1E9D8", "#B6DAC2"] },
+  { id: "self",    name: "Latte Mongle",      stops: ["#FBF4EB", "#EBD8C4", "#DDC3A8"] },
 ];
 
 /** Returns skin config by theme ID, falls back to default */
@@ -229,23 +229,23 @@ export function buildMongleSvg({
  */
 export const MONGLE_REACTIONS: Record<string, string> = {
   // /write — before saving
-  writing:        "오늘 하루 어땠어요?",
+  writing:        "How was your day?",
   // /write — direction choice shown after saving
-  directionReady: "어떤 방향으로 들여다볼까요?",
+  directionReady: "Which way shall we look at it?",
   // savor chosen
-  savorChosen:    "좋은 순간을 더 깊이 음미해 볼게요 🌱",
+  savorChosen:    "Let's savor that good moment a little longer.",
   // reframe chosen
-  reframeChosen:  "다른 시각으로 함께 살펴볼게요 🔄",
+  reframeChosen:  "Let's look at it from another angle.",
   // crisis detected
-  crisis:         "지금 많이 힘드시겠어요. 혼자 있지 않아도 돼요.",
+  crisis:         "This sounds really hard right now. You don't have to be alone with it.",
   // savor complete — lens confirmed
-  savorDone:      "오늘의 감사를 발견했어요 ✨",
+  savorDone:      "You found today's gratitude.",
   // reframe complete
-  reframeDone:    "성찰 질문을 받았어요. 천천히 생각해 봐요.",
+  reframeDone:    "Here is a question to think about, slowly.",
   // discovery unlocked
-  discovered:     "새로운 발견이 열렸어요! 🎉",
+  discovered:     "A new discovery has opened!",
   // generic idle
-  idle:           "오늘도 함께할게요 🌿",
+  idle:           "I'm here with you today, too.",
 };
 
 export type MongleReaction = keyof typeof MONGLE_REACTIONS;

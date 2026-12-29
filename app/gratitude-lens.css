@@ -395,7 +395,7 @@
   transform: translate(-50%, -50%);
 }
 
-.gl .axis-horizontal { width: calc(100% - 52px); height: 1px; }
+.gl .axis-horizontal { width: calc(100% - 20px); height: 1px; }
 .gl .axis-vertical { width: 1px; height: calc(100% - 52px); }
 
 .gl .axis-horizontal::after,
@@ -415,13 +415,13 @@
   position: absolute;
   z-index: 2;
   color: var(--ink-soft);
-  font-size: 8.5px;
+  font-size: 10px;
 }
 
 .gl .axis-top { left: 50%; top: 8px; transform: translateX(-50%); }
 .gl .axis-bottom { left: 50%; bottom: 8px; transform: translateX(-50%); }
-.gl .axis-left { left: 8px; top: 50%; transform: translateY(-50%); }
-.gl .axis-right { right: 8px; top: 50%; transform: translateY(-50%); }
+.gl .axis-left { left: 11px; top: 50%; transform: translateY(-140%); }
+.gl .axis-right { right: 13px; top: 50%; transform: translateY(-140%); }
 
 .gl .affect-dot {
   position: absolute;
@@ -436,10 +436,11 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: rgb(77 61 51 / 83%);
+  color: var(--ink);
   background: var(--dot-color, #d8c7aa);
   box-shadow: 0 4px 10px rgb(77 61 51 / 10%);
-  font-size: 7px;
+  font-size: 9px;
+  white-space: nowrap;
   transform: translate(-50%, -50%);
 }
 

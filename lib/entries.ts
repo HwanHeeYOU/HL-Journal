@@ -70,7 +70,7 @@ function fromReframe(r: CBTInsight): Reflection | null {
     question: log.question,
     clue: log.clue,
     evidence: log.evidence ?? [],
-    basis: log.book ? { label: "책에서 찾은 생각", text: log.book.idea, sources: [log.book.source] } : null,
+    basis: log.book ? { label: "An idea from a book", text: log.book.idea, sources: [log.book.source] } : null,
     lensId: null,
     switched: Boolean(log.switched),
     confirmedText: r.confirmedText,
@@ -118,4 +118,4 @@ export function cleanDate(raw: unknown): string | null {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(raw) ? raw : null;
 }
 
-export const titleFrom = (content: string) => content.split("\n")[0].slice(0, 30);
+export const titleFrom = (content: string) => content.split("\n")[0].slice(0, 60);

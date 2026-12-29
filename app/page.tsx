@@ -106,8 +106,8 @@ export default function App() {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-cream px-6 text-center">
         <Mongle width={110} />
-        <p role="status" className="text-sm text-gray-600">{loadError || "내 기록을 불러오는 중..."}</p>
-        {loadError && <button type="button" onClick={load} className="rounded-full bg-green-deep px-6 py-2.5 text-sm text-white">다시 불러오기</button>}
+        <p role="status" className="text-sm text-gray-600">{loadError || "Opening your diary..."}</p>
+        {loadError && <button type="button" onClick={load} className="rounded-full bg-green-deep px-6 py-2.5 text-sm text-white">Try again</button>}
       </div>
     );
   }
@@ -120,7 +120,7 @@ export default function App() {
   const entry = overlay?.type === "entry" ? entries.find((e) => e.id === overlay.id) : null;
 
   return (
-    <div className="relative mx-auto w-full max-w-[390px] overflow-hidden">
+    <div className="relative mx-auto w-full max-w-[390px] overflow-clip">
       <div className={overlay ? "pointer-events-none select-none" : ""} aria-hidden={!!overlay}>
         <SwipeTabs index={TABS.indexOf(tab)} onIndexChange={(i) => goTab(TABS[i])} disabled={!!overlay}>
           <HomeView me={me} entries={entries} today={today} hasDraft={hasDraft(draft)} celebration={celebration}

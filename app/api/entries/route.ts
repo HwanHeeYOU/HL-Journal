@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const content = cleanContent(body?.content);
   const occurredOn = cleanDate(body?.occurredOn);
-  if (content.length < 5) return fail("다섯 글자 이상 적어주세요.");
-  if (!occurredOn) return fail("날짜를 다시 확인해주세요.");
+  if (content.length < 5) return fail("Please write at least a few words.");
+  if (!occurredOn) return fail("Please check the date.");
 
   const moods = sanitizeMoods(body?.moods);
   const mood = moodTypeOf(moods);
@@ -65,6 +65,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ entry: toEntry(entry) }, { status: 201 });
   } catch (err) {
     console.error("[POST /api/entries]", err);
-    return fail("저장하지 못했어요. 쓰던 글은 그대로 있으니 다시 눌러주세요.", 500);
+    return fail("We couldn’t save it. Your text is still here, so please try again.", 500);
   }
 }

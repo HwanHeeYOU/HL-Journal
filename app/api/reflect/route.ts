@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   if (!user) return unauthorized();
   const body = await req.json().catch(() => null);
   const entry = await findOwn(body?.entryId, user.id);
-  if (!entry) return fail("기록을 찾지 못했어요.", 404);
+  if (!entry) return fail("We couldn’t find that entry.", 404);
 
   const switchTo = body.switchTo === "SAVOR" || body.switchTo === "REFRAME" ? body.switchTo : undefined;
   if (!switchTo && body.again !== true && toEntry(entry).reflection) return NextResponse.json({ entry: toEntry(entry) });
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     if (err instanceof CrisisError) return NextResponse.json({ crisis: true });
     console.error("[reflect]", err);
-    return fail("지금은 답변을 만들지 못했어요. 일기는 저장되어 있어요.", 502);
+    return fail("We couldn’t write a reply right now. Your diary is saved.", 502);
   }
 }
 
@@ -47,10 +47,10 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const entry = await findOwn(body?.entryId, user.id);
   const reflection = entry && toEntry(entry).reflection;
-  if (!entry || !reflection) return fail("답변을 찾지 못했어요.", 404);
+  if (!entry || !reflection) return fail("We couldn’t find that reply.", 404);
 
-  const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 300) : "";
-  if (!text) return fail("문장을 비워 둘 수 없어요.");
+  const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 400) : "";
+  if (!text) return fail("The text can’t be empty.");
   const reply = typeof body.reply === "string" ? body.reply.replace(/\s+/g, " ").trim().slice(0, 280) || null : reflection.reply;
   const confirmed = { confirmedText: text, confirmedAt: new Date() };
 

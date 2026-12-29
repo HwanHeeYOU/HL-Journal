@@ -19,14 +19,14 @@ async function own(ctx: Ctx) {
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { user, entry } = await own(ctx);
   if (!user) return unauthorized();
-  if (!entry) return fail("기록을 찾지 못했어요.", 404);
+  if (!entry) return fail("We couldn’t find that entry.", 404);
   const body = await req.json().catch(() => null);
-  if (!body) return fail("요청을 읽지 못했어요.");
+  if (!body) return fail("We couldn’t read that request.");
 
   const data: Prisma.JournalEntryUpdateInput = {};
   if (body.content !== undefined) {
     const content = cleanContent(body.content);
-    if (content.length < 5) return fail("다섯 글자 이상 적어주세요.");
+    if (content.length < 5) return fail("Please write at least a few words.");
     data.content = content;
     data.title = titleFrom(content);
     if (looksLikeCrisis(content)) data.crisisFlag = true;
@@ -34,7 +34,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.tags !== undefined) data.tags = cleanTags(body.tags);
   if (body.occurredOn !== undefined) {
     const day = cleanDate(body.occurredOn);
-    if (!day) return fail("날짜를 다시 확인해주세요.");
+    if (!day) return fail("Please check the date.");
     data.occurredOn = day;
   }
   if (body.moods !== undefined && entry.checkIn) {
@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const { user, entry } = await own(ctx);
   if (!user) return unauthorized();
-  if (!entry) return fail("기록을 찾지 못했어요.", 404);
+  if (!entry) return fail("We couldn’t find that entry.", 404);
   await prisma.$transaction([
     prisma.reflectChoiceLog.deleteMany({ where: { entryId: entry.id } }),
     prisma.journalEntry.delete({ where: { id: entry.id } }),

@@ -11,11 +11,11 @@ export async function POST(req: NextRequest) {
   try {
     const user = email ? await prisma.user.findUnique({ where: { email } }) : null;
     const ok = await verifyPassword(password, user?.passwordHash);
-    if (!user || !ok) return fail("이메일이나 비밀번호가 맞지 않아요.", 401);
+    if (!user || !ok) return fail("The email or password isn’t right.", 401);
     await startSession(user.id);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[login]", err);
-    return fail("로그인하지 못했어요. 잠시 후 다시 시도해주세요.", 500);
+    return fail("We couldn’t log you in. Please try again in a moment.", 500);
   }
 }

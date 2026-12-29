@@ -53,11 +53,11 @@ export default function EmotionPicker({ moods, onChange }: Props) {
             <img src={`/characters/${moodOfEmotion(shown.key).toLowerCase()}.webp`} alt="" width={104} height={104} className="h-[104px] w-[104px] object-contain" />
             <p className="text-[15px] leading-snug text-gray-800">
               <b className="block text-[18px]">{shown.label}</b>
-              {intensityLabel(moodValue(moods, shown.key))} 느꼈어요
+              {intensityLabel(moodValue(moods, shown.key))}
             </p>
           </>
         ) : (
-          <p className="w-full text-center text-sm leading-relaxed text-gray-600">함께 있던 감정을 모두 골라요.<br />좋은 마음과 힘든 마음이 같이 있어도 괜찮아요.</p>
+          <p className="w-full text-center text-sm leading-relaxed text-gray-600">Pick every feeling that was there.<br />Good and hard feelings can go together.</p>
         )}
       </div>
 
@@ -95,30 +95,30 @@ export default function EmotionPicker({ moods, onChange }: Props) {
 
       {selected.length > 0 && (
         <div className="mt-3 rounded-3xl bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-[13px] text-gray-600">얼마나 느꼈나요?</h2>
+          <h2 className="mb-3 text-[13px] text-gray-600">How strong was it?</h2>
           <MoodSliders moods={moods} onChange={(next, key) => { setLast(key); onChange(next); }} />
         </div>
       )}
 
       <div className="mt-3 rounded-3xl bg-white p-4 shadow-sm">
-        <label htmlFor="custom-emotion" className="mb-2 block text-[13px] text-gray-600">다른 감정도 있나요?</label>
+        <label htmlFor="custom-emotion" className="mb-2 block text-[13px] text-gray-600">Any other feelings?</label>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addCustom(); }}>
           <input
             id="custom-emotion"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             maxLength={MAX_CUSTOM_LEN}
-            placeholder="예: 복잡함, 후련함"
+            placeholder="e.g. torn, freed"
             className="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-2 text-[16px] outline-none placeholder:text-gray-400 focus:border-green-deep"
           />
-          <button type="submit" disabled={!draft.trim()} className="shrink-0 rounded-full bg-green-deep px-4 text-sm text-white disabled:opacity-40">추가</button>
+          <button type="submit" disabled={!draft.trim()} className="shrink-0 rounded-full bg-green-deep px-4 text-sm text-white disabled:opacity-40">Add</button>
         </form>
         {custom.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {custom.map((label) => (
               <span key={label} className="flex items-center rounded-full bg-cream py-1 pl-3 text-[13px] text-gray-800">
                 {label}
-                <button type="button" onClick={() => removeCustom(label)} aria-label={`${label} 빼기`} className="px-2.5 text-gray-500">×</button>
+                <button type="button" onClick={() => removeCustom(label)} aria-label={`Remove ${label}`} className="px-2.5 text-gray-500">×</button>
               </span>
             ))}
           </div>
@@ -143,7 +143,7 @@ export function MoodSliders({ moods, onChange }: { moods: Moods; onChange: (next
             <input
               type="range" min={0} max={100} step={10} value={value}
               onChange={(e) => onChange({ ...moods, [key]: Number(e.target.value) }, key)}
-              aria-label={`${label}의 정도`}
+              aria-label={`How ${label.toLowerCase()}`}
               className="mood-range block"
             />
           </label>

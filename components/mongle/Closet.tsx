@@ -41,17 +41,17 @@ export default function Closet({ open, onClose, entries, mongle, today, onChange
     });
 
   const tabs: Array<[Tab, string, string]> = [
-    ["items", "소품", `${ACCESSORIES.filter((a) => owned[a.id]).length}/${ACCESSORIES.length}`],
-    ["skins", "스킨", `${skins.size}/${SKINS.length}`],
-    ["room", "방 꾸미기", `${ROOM_ITEMS.filter((r) => days >= r.days).length}/${ROOM_ITEMS.length}`],
+    ["items", "Items", `${ACCESSORIES.filter((a) => owned[a.id]).length}/${ACCESSORIES.length}`],
+    ["skins", "Skins", `${skins.size}/${SKINS.length}`],
+    ["room", "Room", `${ROOM_ITEMS.filter((r) => days >= r.days).length}/${ROOM_ITEMS.length}`],
   ];
 
   return (
-    <Sheet open={open} onClose={onClose} title="몽글 꾸미기">
+    <Sheet open={open} onClose={onClose} title="Dress up Mongle">
       <div className="mb-3 flex justify-center"><Mongle width={120} accessories={look} skinId={skin} /></div>
 
-      <div className="mb-2 grid grid-cols-2 gap-2" role="group" aria-label="꾸미기 방식">
-        {([[false, "오늘의 기록대로"], [true, "내가 골라 입히기"]] as const).map(([mode, label]) => (
+      <div className="mb-2 grid grid-cols-2 gap-2" role="group" aria-label="How Mongle dresses">
+        {([[false, "From today’s entry"], [true, "I’ll choose"]] as const).map(([mode, label]) => (
           <button
             key={label}
             type="button"
@@ -64,7 +64,7 @@ export default function Closet({ open, onClose, entries, mongle, today, onChange
         ))}
       </div>
       <p className="mb-4 text-center text-xs text-gray-500">
-        {mongle.customMode ? "모은 소품을 골라 입혀요. 부위마다 하나씩 고를 수 있어요." : "오늘 남긴 기록에 맞춰 꾸며져요. 내일이면 새로 시작해요."}
+        {mongle.customMode ? "Choose from the items you have collected, one for each spot." : "Mongle dresses to match today’s entry and starts fresh tomorrow."}
       </p>
 
       <div className="mb-3 flex border-b border-gray-200" role="tablist">
@@ -87,7 +87,7 @@ export default function Closet({ open, onClose, entries, mongle, today, onChange
           {ACCESSORIES.map((a) => (
             <Card key={a.id} on={look.includes(a.id)} locked={!owned[a.id]} onClick={() => toggleItem(a.id)}
               art={<Mongle width={64} accessories={owned[a.id] ? [a.id] : []} />}
-              title={a.name} note={owned[a.id] ? `${owned[a.id]}번 모았어요` : a.id === "heart_patch" ? "힘든 하루를 다시 본 날 열려요" : a.hint} />
+              title={a.name} note={owned[a.id] ? `Collected ${owned[a.id]} ${owned[a.id] === 1 ? "time" : "times"}` : a.id === "heart_patch" ? "Opens on a day when you reframed something hard" : a.hint} />
           ))}
         </div>
       )}
@@ -101,7 +101,7 @@ export default function Closet({ open, onClose, entries, mongle, today, onChange
               <Card key={s.id || "base"} on={skin === s.id} locked={!open} onClick={() => onChange({ ...mongle, skinId: s.id })}
                 art={<Mongle width={64} skinId={open ? s.id : ""} />}
                 title={s.name}
-                note={!theme ? "처음부터 함께한 몽글" : open ? `‘${theme.title}’ 발견` : `‘${theme.clue}’ 렌즈를 ${DISCOVER_AT}일 모으면 열려요`} />
+                note={!theme ? "With you from the start" : open ? `Found: ${theme.title}` : `Opens after ${DISCOVER_AT} days of “${theme.clue}” lenses`} />
             );
           })}
         </div>
@@ -124,9 +124,9 @@ export default function Closet({ open, onClose, entries, mongle, today, onChange
                   <span className="w-20 shrink-0 [&>svg]:max-h-12 [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: r.svg }} />
                   <span className="flex-1">
                     <span className="block text-sm text-gray-900">{r.name}</span>
-                    <span className="block text-xs text-gray-500">{open ? `기록 ${r.days}일째 선물` : `기록 ${r.days}일째에 열려요 · ${r.days - days}일 남았어요`}</span>
+                    <span className="block text-xs text-gray-500">{open ? `A gift for day ${r.days}` : `Opens on day ${r.days}, ${r.days - days} to go`}</span>
                   </span>
-                  {open && <span className="text-xs text-gray-600">{shown ? "놓았어요" : "치웠어요"}</span>}
+                  {open && <span className="text-xs text-gray-600">{shown ? "In the room" : "Put away"}</span>}
                 </button>
               </li>
             );
