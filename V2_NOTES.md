@@ -1,7 +1,9 @@
 # 버전 2 메모
 
-2026-12-29 피드백을 눈으로 볼 수 있게 만든 제안용 브랜치입니다. `main`은 건드리지 않았습니다.
-HL-Journal을 바탕으로 Gratitude Lens 코드를 가져와 합쳤습니다.
+2026-12-29 피드백을 눈으로 볼 수 있게 만든 제안용 버전입니다. 원본 저장소([HwanHeeYOU/HL-Journal](https://github.com/HwanHeeYOU/HL-Journal))는 건드리지 않았습니다.
+원본의 `b7c14f7` 커밋을 바탕으로 Gratitude Lens 코드를 가져와 합쳤습니다.
+
+원본과 달라진 곳 전체 보기: https://github.com/HwanHeeYOU/HL-Journal/compare/main...sunnypark04:HL-Journal_v2:main
 
 ## 흐름
 
@@ -23,7 +25,7 @@ Savor/Reframe을 고르는 화면이 없어졌습니다. AI가 일기에서 좋�
 | 감정에 따라 움직이는 캐릭터 8종 | HL-Journal | `public/characters` |
 | 음성 입력, 태그 제안 | HL-Journal | `hooks/useSpeechRecognition.ts`, `components/journal` |
 | 위기 확인 | HL-Journal | `lib/crisis.ts` (번호를 109로 바꿈) |
-| Savor 렌즈 38개 | Gratitude Lens (main에 이미 옮겨져 있던 것) | `lib/savor-prompt.ts` |
+| Savor 렌즈 38개 | Gratitude Lens (원본에 이미 옮겨져 있던 것) | `lib/savor-prompt.ts` |
 | Reframe과 책 자료 검색 | HL-Journal | `lib/reframe-prompt.ts`, `lib/book-search.ts` |
 | 몽글이 방, 소품, 스킨 | Gratitude Lens | `lib/mongle-closet.ts`, `components/mongle` |
 | 달력, 인사이트, 큰 발견 | Gratitude Lens | `components/views` |
@@ -32,7 +34,7 @@ Savor/Reframe을 고르는 화면이 없어졌습니다. AI가 일기에서 좋�
 
 Gratitude Lens의 로그인은 Supabase Auth를 씁니다. 여기서는 키 없이도 각자 컴퓨터에서 돌려 볼 수 있게, 이미 쓰는 Postgres에 이메일과 비밀번호 해시를 저장합니다. Supabase Auth로 바꿀 때는 `lib/auth.ts`와 `app/api/auth`를 바꾸면 됩니다.
 
-## main에 있던 오류 중 고친 것
+## 원본에서 고친 것
 
 - 로그인을 넣어 각자 자기 일기만 보이게 함
 - Journal 탭에서 쓰면 위기 확인을 건너뛰던 문제
@@ -41,7 +43,7 @@ Gratitude Lens의 로그인은 Supabase Auth를 씁니다. 여기서는 키 없�
 - `npm run build` 실패
 - 첫 마이그레이션 파일 맨 앞의 보이지 않는 글자(BOM)
 
-## 이 브랜치에서 뺀 것 (main에는 그대로 있음)
+## 버전 2에서 뺀 것 (원본에는 그대로 있음)
 
 - 방향 선택 카드, 예전 Insight 화면, 단독 페이지 `/write`, `/insight`, `/insights`, `/profile`
 - 로그인 확인이 없던 예전 API: `savor`, `reframe`, `insight`, `insights`, `reflect-choice`, `crisis-check`, `user`
@@ -49,11 +51,13 @@ Gratitude Lens의 로그인은 Supabase Auth를 씁니다. 여기서는 키 없�
 
 ## 셋이 정할 것
 
-1. **방향을 누가 정하나.** 명세 R1.4는 사용자가 카드 두 장 중에서 고르게 합니다. 이 브랜치는 AI가 정하고, 답변 아래에 "Look at the good part instead / Look at the hard part instead"만 남겼습니다. 바꾼 기록은 `ReflectChoiceLog`에 남습니다.
+1. **방향을 누가 정하나.** 명세 R1.4는 사용자가 카드 두 장 중에서 고르게 합니다. 버전 2는 AI가 정하고, 답변 아래에 "Look at the good part instead / Look at the hard part instead"만 남겼습니다. 바꾼 기록은 `ReflectChoiceLog`에 남습니다.
 2. **로그인 시기.** 명세에서는 Phase 3인데 앞으로 당겼습니다.
 3. **캐릭터.** 감정 캐릭터 8종과 몽글이가 함께 나옵니다. 하나로 합칠지 정해야 합니다.
 
 ## 실행
+
+가장 쉬운 방법은 `bash start-local.sh`입니다. 내 컴퓨터 안의 연습용 DB로 켜지고 팀 Supabase에는 연결하지 않습니다. 직접 설정하려면 아래처럼 합니다.
 
 ```bash
 npm ci

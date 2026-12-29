@@ -26,3 +26,6 @@ Thumbs.db
 .idea/
 
 .vercel
+
+# start-local.sh가 만드는 연습용 DB와 로그
+/.local/
