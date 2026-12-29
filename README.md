@@ -19,7 +19,7 @@ bash start-local.sh
 Then open http://localhost:3002 and choose **Look around with sample entries**. It uses a practice database on your own computer. Without a Gemini key, everything except the AI replies works.
 
 - [What changed and what the team still needs to decide (Korean)](V2_NOTES.md)
-- [All code changes from the original](https://github.com/HwanHeeYOU/HL-Journal/compare/main...sunnypark04:HL-Journal_v2:main)
+- [All code changes from the original](https://github.com/sunnypark04/HL-Journal_v2/compare/b7c14f7...main)
 
 ---
 

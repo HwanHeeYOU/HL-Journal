@@ -3,7 +3,7 @@
 2026-12-29 피드백을 눈으로 볼 수 있게 만든 제안용 버전입니다. 원본 저장소([HwanHeeYOU/HL-Journal](https://github.com/HwanHeeYOU/HL-Journal))는 건드리지 않았습니다.
 원본의 `b7c14f7` 커밋을 바탕으로 Gratitude Lens 코드를 가져와 합쳤습니다.
 
-원본과 달라진 곳 전체 보기: https://github.com/HwanHeeYOU/HL-Journal/compare/main...sunnypark04:HL-Journal_v2:main
+원본과 달라진 곳 전체 보기: https://github.com/sunnypark04/HL-Journal_v2/compare/b7c14f7...main
 
 ## 흐름
 
