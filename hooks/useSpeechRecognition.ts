@@ -38,12 +38,12 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  "not-allowed": "Microphone access is blocked. Allow it in your browser settings to use voice input.",
-  "service-not-allowed": "Voice input isn't allowed on this page.",
-  "audio-capture": "No microphone was found.",
-  "no-speech": "Didn't catch that. Try speaking a little closer to the mic.",
-  network: "Voice input needs an internet connection.",
-  "language-not-supported": "English (US) voice input isn't available in this browser.",
+  "not-allowed": "마이크가 막혀 있어요. 브라우저 설정에서 마이크를 허용해 주세요.",
+  "service-not-allowed": "이 페이지에서는 음성 입력을 쓸 수 없어요.",
+  "audio-capture": "마이크를 찾지 못했어요.",
+  "no-speech": "잘 들리지 않았어요. 마이크에 조금 더 가까이 말해 주세요.",
+  network: "음성 입력은 인터넷 연결이 필요해요.",
+  "language-not-supported": "이 브라우저에서는 한국어 음성 입력을 쓸 수 없어요.",
 };
 
 /**
@@ -68,7 +68,7 @@ interface Options {
   silenceTimeoutMs?: number;
 }
 
-export function useSpeechRecognition({ onFinal, lang = "en-US", silenceTimeoutMs = 5000 }: Options) {
+export function useSpeechRecognition({ onFinal, lang = "ko-KR", silenceTimeoutMs = 5000 }: Options) {
   // null until mounted, so SSR and first client render match
   const [supported, setSupported] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
@@ -135,7 +135,7 @@ export function useSpeechRecognition({ onFinal, lang = "en-US", silenceTimeoutMs
 
     recognition.onerror = (event) => {
       if (event.error === "aborted") return; // our own abort / stop
-      setError(ERROR_MESSAGES[event.error] ?? "Voice input stopped unexpectedly. Please try again.");
+      setError(ERROR_MESSAGES[event.error] ?? "음성 입력이 멈췄어요. 다시 눌러 주세요.");
     };
 
     recognition.onend = () => {
@@ -153,7 +153,7 @@ export function useSpeechRecognition({ onFinal, lang = "en-US", silenceTimeoutMs
       recognition.start();
     } catch {
       recognitionRef.current = null;
-      setError("Couldn't start voice input. Please try again.");
+      setError("음성 입력을 시작하지 못했어요. 다시 눌러 주세요.");
     }
   }, [lang, resetSilenceTimer]);
 

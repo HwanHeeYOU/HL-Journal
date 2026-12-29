@@ -1,104 +1,43 @@
 "use client";
 
-import { CRISIS_RESOURCES, type CrisisResource } from "@/lib/crisis";
-import ScreenHeader from "@/components/ui/ScreenHeader";
+import Mongle from "@/components/mongle/Mongle";
+import { CRISIS_RESOURCES } from "@/lib/crisis";
 
 interface Props {
-  onBack: () => void;
-  /** Override resources if the API returned a different list */
-  resources?: CrisisResource[];
+  onClose: () => void;
 }
 
 /**
- * CrisisScreen
- *
- * Shown when the entry matches the crisis filter.
- * No AI is called — this screen displays static help resources only.
- *
- * Design note: intentionally plain and calm.
- * The designer can apply colour, illustration, and copy in a later pass.
+ * 위기 안내 화면 — 일기에 위기 표현이 있을 때 AI 답변 대신 보여 준다.
+ * AI를 부르지 않고, 보상이나 축하도 없다. 문구는 gratitude-lens의 안내문을 따랐다.
  */
-export default function CrisisScreen({ onBack, resources }: Props) {
-  const list = resources ?? CRISIS_RESOURCES;
-
+export default function CrisisScreen({ onClose }: Props) {
   return (
-    <div className="flex flex-col min-h-dvh bg-cream safe-top">
-      <ScreenHeader title="" onBack={onBack} />
-
-      <main className="flex-1 px-5 pt-2 pb-10 flex flex-col gap-6">
-        {/* Mongle placeholder — designer fills in illustration */}
-        <div
-          className="w-20 h-20 rounded-full bg-green-card mx-auto mt-2 flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <span className="text-3xl">🌿</span>
-        </div>
-
-        <div className="text-center space-y-2">
-          <h2 className="font-serif text-[24px] text-gray-900 leading-snug">
-            You don't have to be alone right now.
-          </h2>
-          <p className="text-sm text-gray-500 leading-relaxed">
-            It sounds like things might be really hard. These people are here
-            to listen — anytime.
-          </p>
-        </div>
-
-        {/* Resource list */}
-        <ul className="space-y-3" aria-label="Crisis resources">
-          {list.map((r) => (
-            <ResourceCard key={r.label} resource={r} />
-          ))}
-        </ul>
-
-        {/* Continue writing — always available */}
-        <div className="mt-auto pt-4 space-y-3">
-          <p className="text-xs text-gray-400 text-center">
-            Your entry has been saved. You can keep writing or come back later.
-          </p>
-          <button
-            onClick={onBack}
-            className="w-full py-4 rounded-full border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 active:scale-[0.98] transition"
-          >
-            Go back to my entry
-          </button>
-        </div>
-      </main>
+    <div className="flex min-h-dvh flex-col bg-cream px-5 pb-10 pt-14">
+      <div className="mb-5 flex justify-center"><Mongle width={110} /></div>
+      <h1 className="mb-2 text-center text-[21px] leading-snug text-gray-900">오늘 적어준 마음이<br />많이 무겁게 느껴져요.</h1>
+      <p className="mb-6 text-center text-sm leading-relaxed text-gray-600">
+        오늘은 질문 대신, 지금의 마음을 함께 나눌 수 있는 곳을 먼저 알려드릴게요. 혼자 견디지 않아도 괜찮아요.
+      </p>
+      <ul className="space-y-2.5" aria-label="도움받을 수 있는 곳">
+        {CRISIS_RESOURCES.map((r) => (
+          <li key={r.label}>
+            <a href={`tel:${r.phone}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-sm">
+              <span>
+                <span className="block text-[15px] text-gray-900">{r.label}</span>
+                <span className="block text-xs text-gray-500">{r.description}</span>
+              </span>
+              <span className="shrink-0 text-[17px] font-semibold tabular-nums text-green-deep">{r.phone}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 text-center text-xs leading-relaxed text-gray-500">
+        일기는 내 기록에만 저장되어 있어요.<br />이 앱은 상담이나 치료를 대신하지 않아요.
+      </p>
+      <button type="button" onClick={onClose} className="mt-6 w-full rounded-full border border-gray-300 bg-white py-3.5 text-[15px] text-gray-700">
+        홈으로 돌아가기
+      </button>
     </div>
   );
-}
-
-function ResourceCard({ resource }: { resource: CrisisResource }) {
-  const href = resource.url ?? (resource.phone ? `tel:${resource.phone}` : undefined);
-
-  const inner = (
-    <div className="bg-white rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-gray-900 truncate">{resource.label}</p>
-        <p className="text-xs text-gray-500 mt-0.5 leading-snug">{resource.description}</p>
-      </div>
-      {resource.phone && (
-        <span className="shrink-0 text-sm font-semibold text-green-deep tabular-nums">
-          {resource.phone}
-        </span>
-      )}
-      {!resource.phone && resource.url && (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6}
-          className="w-4 h-4 text-gray-400 shrink-0">
-          <path d="M5 10h10M10 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      )}
-    </div>
-  );
-
-  if (href) {
-    return (
-      <li>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="block">
-          {inner}
-        </a>
-      </li>
-    );
-  }
-  return <li>{inner}</li>;
 }

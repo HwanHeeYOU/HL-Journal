@@ -1,4 +1,4 @@
-﻿-- CreateEnum
+-- CreateEnum
 CREATE TYPE "Mood" AS ENUM ('Anxious', 'Overwhelmed', 'Calm', 'Sad', 'Energetic', 'Hopeful', 'Happy', 'Angry', 'NotSure');
 
 -- CreateEnum

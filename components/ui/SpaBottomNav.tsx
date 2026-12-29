@@ -3,12 +3,12 @@
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
-export type TabId = "today" | "journal" | "insights" | "profile";
+export type TabId = "home" | "records" | "insights" | "me";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   {
-    id: "today",
-    label: "Today",
+    id: "home",
+    label: "홈",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth={1.8}>
         <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" strokeLinecap="round" strokeLinejoin="round" />
@@ -17,18 +17,18 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
     ),
   },
   {
-    id: "journal",
-    label: "Journal",
+    id: "records",
+    label: "기록",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth={1.8}>
-        <rect x="4" y="3" width="16" height="18" rx="2" strokeLinecap="round" />
-        <path d="M8 8h8M8 12h8M8 16h5" strokeLinecap="round" />
+        <rect x="4" y="5" width="16" height="16" rx="2.5" strokeLinecap="round" />
+        <path d="M4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" strokeLinecap="round" />
       </svg>
     ),
   },
   {
     id: "insights",
-    label: "Insights",
+    label: "인사이트",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth={1.8}>
         <path d="M3 18l5-5 4 4 4-4 5 3" strokeLinecap="round" strokeLinejoin="round" />
@@ -37,8 +37,8 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
     ),
   },
   {
-    id: "profile",
-    label: "You",
+    id: "me",
+    label: "나",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth={1.8}>
         <circle cx="12" cy="8" r="4" strokeLinecap="round" />
@@ -55,17 +55,19 @@ interface Props {
 
 export default function SpaBottomNav({ active, onChange }: Props) {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-cream border-t border-gray-100 safe-bottom z-50">
+    <nav aria-label="주요 메뉴" className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-cream border-t border-gray-100 safe-bottom z-50">
       <div className="flex items-center justify-around px-4 pt-2 pb-3">
         {TABS.map(({ id, label, icon }) => {
           const isActive = active === id;
           return (
             <button
               key={id}
+              type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={() => onChange(id)}
               className={cn(
                 "flex flex-col items-center gap-1 text-xs transition-colors",
-                isActive ? "text-green-deep" : "text-gray-400"
+                isActive ? "text-green-deep" : "text-gray-500"
               )}
             >
               {icon}

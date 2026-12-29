@@ -1,382 +1,251 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import CalendarPicker from "@/components/ui/CalendarPicker";
-import JournalCardStack from "@/components/ui/JournalCardStack";
+import { useState } from "react";
+import Mongle from "@/components/mongle/Mongle";
+import { EntryCard } from "@/components/views/RecordsView";
+import {
+  customEmotions, hasMoodData, moodAverages, selectedEmotions, topEmotions, valenceBalance, type Moods,
+} from "@/lib/emotions";
+import { DISCOVER_AT } from "@/lib/discoveries";
+import { parseDayKey, localDayKey } from "@/lib/dates";
+import { recordedDays, themes } from "@/lib/mongle-state";
 import { cn } from "@/lib/utils";
-import { useUserId } from "@/hooks/useUserId";
-import { MOOD_CONFIG } from "@/lib/moodConfig";
-import { lastNDays, localDayKey, parseDayKey, windowBounds, type DayCell } from "@/lib/dates";
-import type { InsightStats } from "@/app/api/insights/route";
-
-type Period = "Week" | "Month";
-const PERIOD_IDX: Record<Period, number> = { Week: 0, Month: 1 };
+import type { Entry } from "@/types/journal";
 
 interface Props {
-  /** True while this tab is on screen — the pager keeps all tabs mounted */
-  isActive?: boolean;
-  /** Open an entry's detail screen on top of this tab */
-  onOpenEntry: (entryId: string) => void;
+  entries: Entry[];
+  today: string;
+  onOpen: (id: string) => void;
 }
 
-export default function InsightsView({ isActive = true, onOpenEntry }: Props) {
-  const userId = useUserId();
-
-  // ── Period carousel state ────────────────────────────────────────────────────
-  const [period, setPeriod] = useState<Period>("Week");
-  const prevPeriodRef = useRef<Period>("Week");
-  const [slideDir, setSlideDir] = useState<1 | -1>(1);
-
-  // ── Calendar / date filter ───────────────────────────────────────────────────
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [showCalendar, setShowCalendar] = useState(false);
-
-  // ── Day window: ONE local-date array drives the title, axis, count and dots ──
-  // Week = today-6 … today (7 days), Month = today-29 … today, date = that one day.
-  // Recomputed on each render so it rolls over at local midnight.
-  const days: DayCell[] = selectedDate
-    ? [{ key: selectedDate, date: parseDayKey(selectedDate), day: parseDayKey(selectedDate).getDate() }]
-    : lastNDays(period === "Week" ? 7 : 30);
-  const windowKey = `${selectedDate ? "date" : period}:${days[0].key}:${days[days.length - 1].key}`;
-
-  // ── Data cache: keep both week and month stats in memory ─────────────────────
-  const cache = useRef<Partial<Record<string, InsightStats>>>({});
-  const currentKeyRef = useRef<string>(windowKey);
-  currentKeyRef.current = windowKey;
-  const [stats, setStats] = useState<InsightStats | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  function handlePeriodChange(next: Period) {
-    const dir = PERIOD_IDX[next] > PERIOD_IDX[prevPeriodRef.current] ? 1 : -1;
-    setSlideDir(dir);
-    prevPeriodRef.current = next;
-    setPeriod(next);
-  }
-
-  /**
-   * revalidate=false: serve from cache if present (Week/Month toggling).
-   * revalidate=true:  show cache instantly, refresh silently in the background.
-   */
-  const fetchStats = useCallback(async (revalidate = false) => {
-    if (!userId) return;
-
-    const cacheKey = windowKey;
-    const cached = cache.current[cacheKey];
-    if (cached) {
-      setStats(cached);
-      if (!revalidate) return;
-    }
-
-    if (!cached) setLoading(true); // spinner only when there's nothing to show
-    try {
-      // Exact local-day bounds, so the server queries the same window the chart draws
-      const params = new URLSearchParams({ userId, ...windowBounds(days) });
-
-      const res = await fetch(`/api/insights?${params}`);
-      if (res.ok) {
-        const data: InsightStats = await res.json();
-        cache.current[cacheKey] = data;
-        // Ignore if the user switched filters while this was in flight
-        if (currentKeyRef.current === cacheKey) setStats(data);
-      }
-    } finally {
-      if (!cached) setLoading(false);
-    }
-    // `days` is derived from windowKey
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, windowKey]);
-
-  // Fetch when shown; refresh each time the tab comes back into view
-  // (a new entry may have been saved in Journal meanwhile)
-  const wasActive = useRef(false);
-  useEffect(() => {
-    if (!isActive) {
-      wasActive.current = false;
-      return;
-    }
-    const becameActive = !wasActive.current;
-    wasActive.current = true;
-    fetchStats(becameActive);
-  }, [isActive, fetchStats]);
-
-  // Invalidate cache when date filter cleared
-  function handleDateSelect(date: string | null) {
-    if (!date && selectedDate) delete cache.current[`date:${selectedDate}:${selectedDate}`];
-    setSelectedDate(date);
-  }
-
-  // Title comes straight from the first / last cell of the same array as the axis
-  const fmtShort = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const rangeLabel = selectedDate
-    ? days[0].date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-    : `${fmtShort(days[0].date)} – ${fmtShort(days[days.length - 1].date)}`;
-
-  // Bucket entries by local day key + mood. Entries outside the window are ignored,
-  // so the count and the dots are computed from exactly the same set.
-  const dayKeys = new Set(days.map((d) => d.key));
-  const inWindow = (stats?.entries ?? []).filter((e) => dayKeys.has(localDayKey(new Date(e.createdAt))));
-  const dotCounts = new Map<string, number>(); // `${mood}|${dayKey}` → entries
-  for (const e of inWindow) {
-    const k = `${e.mood}|${localDayKey(new Date(e.createdAt))}`;
-    dotCounts.set(k, (dotCounts.get(k) ?? 0) + 1);
-  }
-  const checkIns = inWindow.length;
-  // "Not sure" entries count as check-ins, so give them a row when present
-  const chartMoods = Object.entries(MOOD_CONFIG).filter(
-    ([m]) => m !== "NotSure" || inWindow.some((e) => e.mood === "NotSure")
-  );
-
-  const statsKey = windowKey;
+/** 인사이트 — 감정의 흐름과 큰 발견 (원본: gratitude-lens renderInsights, renderDiscoveries) */
+export default function InsightsView({ entries, today, onOpen }: Props) {
+  const withMood = entries.filter((e) => hasMoodData(e.moods));
+  const weekAgo = parseDayKey(today);
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  const weekKey = localDayKey(weekAgo);
+  const answered = entries.filter((e) => e.reflection?.confirmedText);
+  const savored = answered.filter((e) => e.reflection!.direction === "SAVOR").length;
 
   return (
-    <div className="flex flex-col min-h-dvh bg-cream pb-20 safe-top">
+    <div className="min-h-full bg-cream px-5 pb-28 pt-5">
+      <h1 className="mb-3 text-[19px] text-gray-900">나의 인사이트</h1>
+      <dl className="grid grid-cols-3 gap-2">
+        <Stat label="최근 7일 기록" value={`${entries.filter((e) => e.occurredOn >= weekKey).length}회`} />
+        <Stat label="기록한 날" value={`${recordedDays(entries)}일`} />
+        <Stat label="확인한 답변" value={`${answered.length}개`} />
+      </dl>
+      {answered.length > 0 && (
+        <p className="mt-2.5 text-center text-[13px] text-gray-600">좋은 순간을 음미한 기록 {savored}개, 힘든 일을 다시 본 기록 {answered.length - savored}개</p>
+      )}
 
-      <header className="flex items-center justify-between px-5 py-3">
-        <h1 className="font-serif text-[22px] text-gray-900">Insights</h1>
-        <button
-          aria-label="Open calendar"
-          onClick={() => setShowCalendar(true)}
-          className={cn("p-1.5 rounded-xl transition-colors",
-            selectedDate ? "bg-green-card text-green-deep" : "text-gray-500")}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
-            <path d="M3 10h18M8 2v4M16 2v4" strokeLinecap="round" />
-          </svg>
-        </button>
-      </header>
+      <Section title="마음의 흐름" note={withMood.length >= 2 ? `최근 ${Math.min(10, withMood.length)}번` : ""}>
+        <Trend entries={withMood.slice(0, 10).reverse()} />
+      </Section>
+      <Section title="자주 고른 감정" note={withMood.length >= 6 ? "최근 3번과 그 전 3번 비교" : ""}>
+        <TopEmotions list={withMood.map((e) => e.moods)} />
+      </Section>
+      <Section title="감정 지도" note="원이 클수록 정도가 컸어요">
+        <EmotionMap list={withMood.map((e) => e.moods)} />
+      </Section>
+      <Section title="나의 큰 발견" note={`같은 결의 렌즈 ${DISCOVER_AT}일이면 열려요`}>
+        <Discoveries entries={entries} onOpen={onOpen} />
+      </Section>
+    </div>
+  );
+}
 
-      <main className="flex-1 px-5 overflow-y-auto">
-        <h2 className="font-serif text-[30px] leading-[1.15] text-gray-900 mb-4">Emotion history</h2>
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col-reverse rounded-2xl bg-white px-2 py-3 text-center shadow-sm">
+      <dt className="mt-0.5 text-[11px] text-gray-500">{label}</dt>
+      <dd className="text-[20px] text-gray-900">{value}</dd>
+    </div>
+  );
+}
 
-        {/* Period toggle — carousel style */}
-        {!selectedDate && (
-          <div className="flex bg-gray-100 rounded-full p-1 w-fit mb-4">
-            {(["Week", "Month"] as Period[]).map((p) => (
-              <button
-                key={p}
-                onClick={() => handlePeriodChange(p)}
-                className={cn(
-                  "relative px-6 py-1.5 rounded-full text-sm font-medium transition-colors z-10",
-                  period === p ? "text-gray-900" : "text-gray-400"
-                )}
-              >
-                {period === p && (
-                  <motion.span
-                    layoutId="period-pill"
-                    className="absolute inset-0 bg-white rounded-full shadow-sm"
-                    style={{ zIndex: -1 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  />
-                )}
-                {p}
-              </button>
-            ))}
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-4 rounded-3xl bg-white p-4 shadow-sm">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="text-[16px] text-gray-900">{title}</h2>
+        <span className="text-[11px] text-gray-500">{note}</span>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-4 text-center text-[13px] leading-relaxed text-gray-500">{children}</p>;
+
+// ── 마음의 흐름: 기록마다 가장 컸던 좋은 마음과 힘든 마음 ────────────────────
+
+const W = 320, H = 150, L = 26, R = 12, T = 10, B = 22;
+const SERIES = [
+  { key: "positive", label: "좋은 마음", color: "#4A7C3F" },
+  { key: "negative", label: "힘든 마음", color: "#8A63B0" },
+] as const;
+
+function Trend({ entries }: { entries: Entry[] }) {
+  const [pick, setPick] = useState<number | null>(null);
+  const points = entries
+    .map((e) => ({ day: e.occurredOn, ...valenceBalance(e.moods) }))
+    .map((p) => ({ day: p.day, positive: Math.round(p.positive * 100), negative: Math.round(p.negative * 100) }));
+  if (points.length < 2) return <Empty>감정을 고른 기록이 두 번 이상 쌓이면<br />여기에 변화가 나타나요.</Empty>;
+
+  const step = (W - L - R) / (points.length - 1);
+  const x = (i: number) => L + i * step;
+  const y = (v: number) => T + ((100 - v) * (H - T - B)) / 100;
+  const active = pick ?? points.length - 1;
+  const p = points[active];
+  const short = (key: string) => `${Number(key.slice(5, 7))}/${Number(key.slice(8))}`;
+
+  return (
+    <div data-no-swipe>
+      <div className="mb-1 flex flex-wrap items-center gap-x-4 text-[12px] text-gray-700" aria-live="polite">
+        <span className="tabular-nums text-gray-500">{short(p.day)}</span>
+        {SERIES.map((s) => (
+          <span key={s.key} className="flex items-center gap-1.5">
+            <i className="h-[3px] w-3.5 rounded-full" style={{ background: s.color }} />{s.label} <b className="tabular-nums">{p[s.key]}</b>
+          </span>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="기록마다 좋은 마음과 힘든 마음의 정도">
+        {[0, 50, 100].map((v) => (
+          <g key={v}>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#E7E5E0" strokeWidth={1} />
+            <text x={L - 6} y={y(v) + 3} textAnchor="end" fontSize={9} fill="#6B7280">{v}</text>
+          </g>
+        ))}
+        <line x1={x(active)} x2={x(active)} y1={T} y2={H - B} stroke="#C9C5BC" strokeWidth={1} />
+        {SERIES.map((s) => (
+          <polyline key={s.key} points={points.map((q, i) => `${x(i)},${y(q[s.key])}`).join(" ")} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        ))}
+        {SERIES.map((s) => <circle key={s.key} cx={x(active)} cy={y(p[s.key])} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />)}
+        {points.map((q, i) => (
+          <g key={i}>
+            {(points.length <= 6 || i % 2 === (points.length - 1) % 2) && (
+              <text x={x(i)} y={H - 6} textAnchor={i === points.length - 1 ? "end" : i === 0 ? "start" : "middle"} fontSize={9} fill="#6B7280">{short(q.day)}</text>
+            )}
+            <rect x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent" onPointerEnter={() => setPick(i)} onClick={() => setPick(i)} />
+          </g>
+        ))}
+      </svg>
+      <details className="mt-1 text-[12px] text-gray-600">
+        <summary className="cursor-pointer">숫자로 보기</summary>
+        <table className="mt-1.5 w-full text-center tabular-nums">
+          <thead><tr><th className="font-normal">날짜</th><th className="font-normal">좋은 마음</th><th className="font-normal">힘든 마음</th></tr></thead>
+          <tbody>{points.map((q, i) => <tr key={i}><td>{short(q.day)}</td><td>{q.positive}</td><td>{q.negative}</td></tr>)}</tbody>
+        </table>
+      </details>
+    </div>
+  );
+}
+
+function TopEmotions({ list }: { list: Array<Moods | null> }) {
+  const top = topEmotions(list, 5);
+  const averages = moodAverages(list);
+  const recent = moodAverages(list.slice(0, 3));
+  const before = moodAverages(list.slice(3, 6));
+  const customs = new Map<string, number>();
+  list.forEach((m) => customEmotions(m).forEach((c) => customs.set(c, (customs.get(c) ?? 0) + 1)));
+  if (!top.length) return <Empty>감정을 골라 기록하면 자주 나타나는 마음이 보여요.</Empty>;
+  const has = (part: Array<Moods | null>, key: string) => part.some((m) => selectedEmotions(m).some((e) => e.key === key));
+  return (
+    <>
+      <ul className="space-y-3">
+        {top.map((e) => {
+          const count = list.filter((m) => m && e.key in m).length;
+          // 두 구간에 모두 나온 감정만 비교한다. 한쪽에만 있으면 0과 비교하게 되어 뜻이 달라진다
+          const both = has(list.slice(0, 3), e.key) && has(list.slice(3, 6), e.key);
+          const delta = recent[e.key] - before[e.key];
+          return (
+            <li key={e.key}>
+              <p className="mb-1 flex justify-between text-[13px] text-gray-800">
+                <span>{e.label} <span className="text-gray-500">{count}번</span></span>
+                <span className="tabular-nums text-gray-600">평균 {averages[e.key]}{both && delta !== 0 && ` (${delta > 0 ? "+" : ""}${delta})`}</span>
+              </p>
+              <div className="h-2 rounded-r bg-gray-100"><div className="h-2 rounded-r" style={{ width: `${averages[e.key]}%`, background: e.color }} /></div>
+            </li>
+          );
+        })}
+      </ul>
+      {customs.size > 0 && <p className="mt-3 text-[12px] leading-relaxed text-gray-600">직접 적은 감정: {[...customs].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c, n]) => (n > 1 ? `${c} ${n}번` : c)).join(", ")}</p>}
+    </>
+  );
+}
+
+/** 가까운 감정끼리 원이 겹치면 이름이 가려지므로, 닿지 않을 만큼만 서로 민다 (300×230 상자 기준 %) */
+function placeDots(defs: Array<{ key: string; valence: number; arousal: number }>, averages: Record<string, number>) {
+  const [w, h] = [300, 230];
+  const dots = defs.map((d) => ({ key: d.key, size: 18 + averages[d.key] * 0.22, x: (0.5 + d.valence * 0.38) * w, y: (0.5 - d.arousal * 0.38) * h }));
+  for (let round = 0; round < 60; round++) {
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const [a, b] = [dots[i], dots[j]];
+        const [dx, dy] = [b.x - a.x || 0.1, b.y - a.y || 0.1];
+        const gap = Math.hypot(dx, dy);
+        const push = (Math.max(30, (a.size + b.size) / 2 + 6) - gap) / 2;
+        if (push <= 0) continue;
+        a.x -= (dx / gap) * push; a.y -= (dy / gap) * push;
+        b.x += (dx / gap) * push; b.y += (dy / gap) * push;
+      }
+    }
+    for (const d of dots) { d.x = Math.min(w - 34, Math.max(34, d.x)); d.y = Math.min(h - 32, Math.max(32, d.y)); }
+  }
+  return dots.map((d) => ({ ...d, left: (d.x / w) * 100, top: (d.y / h) * 100 }));
+}
+
+function EmotionMap({ list }: { list: Array<Moods | null> }) {
+  const defs = topEmotions(list, 10);
+  const averages = moodAverages(list);
+  if (!defs.length) return <Empty>고른 감정이 긍정·부정, 활성·차분 위치에 나타나요.</Empty>;
+  return (
+    <div className="affect-preview" role="img" aria-label={`감정 지도: ${defs.map((d) => `${d.label} 평균 ${averages[d.key]}`).join(", ")}`}>
+      <span className="axis-label axis-top">활성</span><span className="axis-label axis-bottom">차분</span>
+      <span className="axis-label axis-left">힘든</span><span className="axis-label axis-right">좋은</span>
+      <i className="axis-horizontal" /><i className="axis-vertical" />
+      {placeDots(defs, averages).map((p, i) => (
+        <b key={p.key} className="affect-dot" style={{ ["--dot-size" as string]: `${p.size}px`, ["--dot-color" as string]: defs[i].color, left: `${p.left}%`, top: `${p.top}%` }}>{defs[i].label}</b>
+      ))}
+    </div>
+  );
+}
+
+function Discoveries({ entries, onOpen }: { entries: Entry[]; onOpen: (id: string) => void }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const progress = themes(entries);
+  const found = progress.filter((t) => t.level >= 1).sort((a, b) => b.count - a.count);
+  const growing = progress.filter((t) => t.level === 0 && t.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
+  if (!found.length && !growing.length) return <Empty>좋았던 순간의 답변을 확인할수록<br />내가 무엇에 고마워하는 사람인지 보여요.</Empty>;
+
+  return (
+    <div className="space-y-2">
+      {found.map((t) => {
+        const open = openId === t.id;
+        const mine = entries.filter((e) => e.reflection?.confirmedText && e.reflection.lensId && t.lenses.includes(e.reflection.lensId));
+        return (
+          <div key={t.id}>
+            <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : t.id)} className="flex w-full items-center gap-3 rounded-2xl bg-cream p-3 text-left">
+              <Mongle width={64} skinId={t.id} face="happy" />
+              <span>
+                <span className="block text-[15px] text-gray-900">나는 {t.title}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-gray-600">{t.line}</span>
+                <span className="mt-1 block text-[11px] text-green-deep">{t.count}일 모음 · {t.level >= 2 ? "깊어진 발견" : "새 스킨이 열렸어요"}</span>
+              </span>
+            </button>
+            {open && <ul className="mt-2 space-y-2 rounded-3xl bg-cream p-2">{mine.map((e) => <li key={e.id}><EntryCard entry={e} onOpen={() => onOpen(e.id)} /></li>)}</ul>}
           </div>
-        )}
-
-        {/* Active date filter pill */}
-        {selectedDate && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            onClick={() => handleDateSelect(null)}
-            className="flex items-center gap-2 bg-green-card text-green-deep text-sm font-medium px-3 py-1.5 rounded-full mb-4"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-              <rect x="3" y="4" width="18" height="18" rx="3" />
-              <path d="M3 10h18M8 2v4M16 2v4" strokeLinecap="round" />
-            </svg>
-            {rangeLabel}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-              <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
-            </svg>
-          </motion.button>
-        )}
-
-        {loading && (
-          <div className="py-16 flex items-center justify-center">
-            <div className="w-5 h-5 rounded-full border-2 border-green-deep border-t-transparent animate-spin" />
-          </div>
-        )}
-
-        {!loading && stats && (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={statsKey}
-              initial={{ x: selectedDate ? 0 : slideDir * 56, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: selectedDate ? 0 : slideDir * -56, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="space-y-5"
-            >
-              {/* Week — dot chart */}
-              {!selectedDate && period === "Week" && (
-                <div className="bg-white rounded-2xl px-4 py-4 shadow-sm">
-                  <div className="flex items-center justify-between mb-1">
-                    <p className="text-sm font-medium text-gray-900">{rangeLabel}</p>
-                    <p className="text-xs text-gray-400">{checkIns} check-ins</p>
-                  </div>
-                  <p className="text-xs text-gray-500 mb-3">Emotion trend</p>
-                  <div className="relative">
-                    {chartMoods.map(([mood, config]) => (
-                      <div key={mood} className="flex items-center gap-2 mb-2.5">
-                        <span className="text-[11px] text-gray-500 w-24 shrink-0">{config.label}</span>
-                        <div className="flex-1 flex items-center relative h-5">
-                          <div className="absolute inset-y-2.5 left-0 right-0 border-b border-gray-100" />
-                          {days.map(({ key }) => {
-                            const n = dotCounts.get(`${mood}|${key}`) ?? 0;
-                            return (
-                              <div key={key} className="relative flex-1 flex justify-center">
-                                {n > 0 && (
-                                  // Several check-ins with the same mood on one day → bigger dot with a count
-                                  <div
-                                    className={cn(
-                                      "rounded-full flex items-center justify-center",
-                                      n > 1 ? "w-4 h-4 text-[9px] font-semibold leading-none text-white" : "w-3 h-3"
-                                    )}
-                                    style={{ backgroundColor: config.color }}
-                                    aria-label={`${config.label}: ${n} on ${key}`}
-                                  >
-                                    {n > 1 ? n : null}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="w-24 shrink-0" />
-                      <div className="flex-1 flex">
-                        {days.map(({ key, day }, i) => (
-                          <div
-                            key={key}
-                            className={cn(
-                              "flex-1 text-center text-xs",
-                              // last tick is always today
-                              i === days.length - 1 ? "font-semibold text-gray-700" : "text-gray-400"
-                            )}
-                          >
-                            {day}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Month — bar chart */}
-              {!selectedDate && period === "Month" && stats.emotionDistribution.length > 0 && (
-                <div className="bg-white rounded-2xl px-4 py-4 shadow-sm">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-sm font-medium text-gray-900">{rangeLabel}</p>
-                    <p className="text-xs text-gray-400">{stats.totalCheckIns} check-ins</p>
-                  </div>
-                  <div className="space-y-2.5">
-                    {stats.emotionDistribution.map(({ mood, count }) => {
-                      const config = MOOD_CONFIG[mood];
-                      if (!config) return null;
-                      const pct = Math.round((count / stats.totalCheckIns) * 100);
-                      return (
-                        <div key={mood} className="flex items-center gap-3">
-                          <span className="text-xs text-gray-500 w-24 shrink-0">{mood}</span>
-                          <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <motion.div
-                              className="h-full rounded-full"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${pct}%` }}
-                              transition={{ duration: 0.5, delay: 0.1 }}
-                              style={{ backgroundColor: config.color }}
-                            />
-                          </div>
-                          <span className="text-xs text-gray-400 w-8 text-right">{count}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Recurring themes */}
-              {stats.recurringTags.length > 0 && (
-                <section>
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-semibold text-gray-900">Recurring themes</h3>
-                    <span className="text-xs text-gray-400">
-                      {selectedDate ? rangeLabel : `This ${period.toLowerCase()}`}
-                    </span>
-                  </div>
-                  <div className="flex gap-2 flex-wrap">
-                    {stats.recurringTags.map(({ tag, count }, i) => (
-                      <span key={tag} className={cn(
-                        "px-3 py-1.5 rounded-full text-sm border",
-                        i === 0
-                          ? "bg-tag-green-bg text-tag-green border-tag-green font-medium"
-                          : "bg-white text-gray-500 border-gray-200"
-                      )}>
-                        #{tag} · {count}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Reframing progress */}
-              {stats.reframingProgress.total > 0 && (
-                <div className="bg-green-card rounded-2xl px-4 py-4">
-                  <p className="text-sm font-medium text-green-700 mb-1">Reframing progress</p>
-                  <p className="text-[28px] font-bold text-green-deep leading-none mb-0.5">
-                    {stats.reframingProgress.completed} of {stats.reframingProgress.total}
-                  </p>
-                  <p className="text-sm text-gray-600 mb-3">
-                    {stats.reframingProgress.completed === 1 ? "thought" : "thoughts"} reframed
-                  </p>
-                  <div className="h-1.5 bg-white/60 rounded-full overflow-hidden">
-                    <motion.div
-                      className="h-full bg-green-progress rounded-full"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(stats.reframingProgress.completed / stats.reframingProgress.total) * 100}%` }}
-                      transition={{ duration: 0.6, delay: 0.2 }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Journal card stack */}
-              <section className="pb-2">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-base font-semibold text-gray-900">Your latest reflection</h3>
-                  {stats.entries.length > 2 && (
-                    <span className="text-xs text-gray-400">{stats.entries.length} entries</span>
-                  )}
-                </div>
-                <JournalCardStack entries={stats.entries} onOpen={onOpenEntry} />
-              </section>
-
-              {stats.totalCheckIns === 0 && (
-                <div className="py-16 flex flex-col items-center gap-2 text-center">
-                  <p className="text-sm font-medium text-gray-500">No entries for this period</p>
-                  <p className="text-xs text-gray-400">Start journaling to see your patterns here.</p>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        )}
-      </main>
-
-      <AnimatePresence>
-        {showCalendar && (
-          <CalendarPicker
-            selectedDate={selectedDate}
-            onSelect={handleDateSelect}
-            onClose={() => setShowCalendar(false)}
-          />
-        )}
-      </AnimatePresence>
+        );
+      })}
+      {growing.map((t) => (
+        <div key={t.id} className="flex items-center gap-3 px-1 py-1.5 text-[13px] text-gray-700">
+          <span className="flex gap-1" aria-hidden="true">
+            {Array.from({ length: t.next ?? 0 }, (_, i) => <i key={i} className={cn("h-2.5 w-2.5 rounded-full border border-green-progress", i < t.count && "bg-green-progress")} />)}
+          </span>
+          ‘{t.clue}’ 렌즈가 {t.count}일 모였어요. {(t.next ?? 0) - t.count}일 더 모이면 큰 발견이에요.
+        </div>
+      ))}
     </div>
   );
 }

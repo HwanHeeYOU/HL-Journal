@@ -41,3 +41,31 @@ export async function embedText(text: string, taskType: TaskType): Promise<numbe
   }
   return values;
 }
+
+/** 여러 글을 한 번의 요청으로 임베딩한다 (Pinecone 없이 책 자료를 찾을 때 사용) */
+export async function embedTexts(texts: string[], taskType: TaskType): Promise<number[][]> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+
+  const res = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({
+        requests: texts.map((text) => ({
+          model: "models/gemini-embedding-001",
+          content: { parts: [{ text }] },
+          taskType,
+          outputDimensionality: EMBEDDING_DIM,
+        })),
+      }),
+    }
+  );
+  const data = await res.json();
+  if (!res.ok) throw new Error(`Gemini embedding error: ${data.error?.message ?? res.statusText}`);
+  const list: number[][] = (data.embeddings ?? []).map((e: { values: number[] }) => e.values);
+  if (list.length !== texts.length) throw new Error(`Expected ${texts.length} embeddings, got ${list.length}`);
+  return list;
+}

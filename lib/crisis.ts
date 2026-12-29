@@ -41,25 +41,8 @@ export interface CrisisResource {
 }
 
 export const CRISIS_RESOURCES: CrisisResource[] = [
-  {
-    label: "자살예방상담전화",
-    description: "24시간 무료 위기상담 (한국)",
-    phone: "1393",
-  },
-  {
-    label: "정신건강 위기상담전화",
-    description: "24시간 정신건강 위기상담 (한국)",
-    phone: "1577-0199",
-  },
-  {
-    label: "생명의전화",
-    description: "24시간 자살예방 상담 (한국)",
-    phone: "1588-9191",
-    url: "https://www.lifeline.or.kr",
-  },
-  {
-    label: "Crisis Text Line",
-    description: "Text HOME to 741741 (US/UK)",
-    url: "https://www.crisistextline.org",
-  },
+  { label: "자살예방 상담전화", description: "24시간 무료 (예전 1393이 109로 통합됐어요)", phone: "109" },
+  { label: "정신건강 위기상담전화", description: "24시간", phone: "1577-0199" },
+  { label: "생명의전화", description: "24시간", phone: "1588-9191" },
+  { label: "긴급한 위험이 있을 때", description: "구급 119 · 경찰 112", phone: "119" },
 ];

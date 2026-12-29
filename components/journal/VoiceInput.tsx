@@ -23,7 +23,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
   if (!supported) {
     return (
       <p className="text-xs text-gray-400 mb-4">
-        Voice input isn&apos;t supported in this browser. Try Chrome, Edge, or Safari.
+        이 브라우저에서는 음성 입력을 쓸 수 없어요. Chrome, Edge, Safari에서 열어 주세요.
       </p>
     );
   }
@@ -41,10 +41,10 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
           {listening ? (
             <>
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
-              <span className="text-xs font-medium text-green-deep">Listening</span>
+              <span className="text-xs font-medium text-green-deep">듣고 있어요</span>
             </>
           ) : (
-            <span className="text-xs text-gray-500">Tap to speak</span>
+            <span className="text-xs text-gray-500">말로 써도 돼요</span>
           )}
         </div>
 
@@ -64,7 +64,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
         </div>
 
         <span className="text-xs text-gray-400 tabular-nums shrink-0">
-          {listening ? formatTime(elapsed) : "EN"}
+          {listening ? formatTime(elapsed) : ""}
         </span>
 
         {/* Toggle */}
@@ -72,7 +72,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
           type="button"
           onClick={onToggle}
           aria-pressed={listening}
-          aria-label={listening ? "Stop voice input" : "Start voice input"}
+          aria-label={listening ? "음성 입력 끝내기" : "음성 입력 시작"}
           className={cn(
             "relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95",
             listening ? "bg-red-500" : "bg-green-deep"
