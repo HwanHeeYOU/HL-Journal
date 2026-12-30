@@ -23,7 +23,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
   if (!supported) {
     return (
       <p className="text-xs text-gray-400 mb-4">
-        Voice input isn&apos;t supported in this browser. Try Chrome, Edge, or Safari.
+        Voice input isn’t available in this browser. Try Chrome, Edge, or Safari.
       </p>
     );
   }
@@ -44,7 +44,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
               <span className="text-xs font-medium text-green-deep">Listening</span>
             </>
           ) : (
-            <span className="text-xs text-gray-500">Tap to speak</span>
+            <span className="text-xs text-gray-500">Or just say it</span>
           )}
         </div>
 
@@ -64,7 +64,7 @@ export default function VoiceInput({ supported, listening, elapsed, error, onTog
         </div>
 
         <span className="text-xs text-gray-400 tabular-nums shrink-0">
-          {listening ? formatTime(elapsed) : "EN"}
+          {listening ? formatTime(elapsed) : ""}
         </span>
 
         {/* Toggle */}

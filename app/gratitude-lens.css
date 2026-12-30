@@ -1,0 +1,519 @@
+/*
+ * Gratitude Lens에서 가져온 그림용 CSS
+ * 원본: gratitude-lens/styles.css (몽글의 방, 방 꾸미기, 축하 연출, 감정 좌표)
+ * 나머지 화면은 HL-Journal의 Tailwind 스타일을 쓴다. 섞이지 않게 모두 .gl 안에서만 적용된다.
+ */
+
+.gl {
+  --canvas: #f5f2ed;
+  --ink: #4d3d33;
+  --ink-soft: #7d6e63;
+  --memo-line: 1.6px solid rgb(110 84 66 / 60%);
+  --memo-stack: 3px 4px 0 -1px #f4e8d6, 3px 4px 0 .6px rgb(110 84 66 / 40%);
+  --memo-tape: repeating-linear-gradient(90deg, rgb(255 255 255 / 22%) 0 3px, transparent 3px 7px);
+}
+
+/* ── 몽글의 방 ── */
+
+.gl .home-scene {
+  position: relative;
+  height: 300px;
+  margin: 10px 0 14px;
+  overflow: hidden;
+  border: 1px solid rgb(194 159 123 / 42%);
+  border-radius: 31px 33px 26px 29px;
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(255 225 154 / 17%) 38% 54%, transparent 54%),
+    linear-gradient(#fff8ec 0 71%, #e2ccb0 71% 71.6%, #f0e1ce 71.6%);
+  box-shadow: inset 0 0 38px rgb(150 120 80 / 6%), 0 8px 22px rgb(112 84 60 / 5%);
+}
+
+.gl .window {
+  position: absolute;
+  top: 24px;
+  right: 29px;
+  width: 108px;
+  height: 104px;
+  overflow: hidden;
+  border: 7px solid #d6b98d;
+  border-bottom-width: 9px;
+  border-radius: 48px 48px 7px 7px;
+  background: linear-gradient(150deg, #f5df9c, #e7f0e2 45%, #d9e3df);
+  box-shadow: inset 0 0 0 1px #9f825f;
+}
+
+.gl .window::before,
+.gl .window::after {
+  content: "";
+  position: absolute;
+  background: #b4946d;
+}
+
+.gl .window::before {
+  width: 3px;
+  height: 100%;
+  left: 47px;
+}
+
+.gl .window::after {
+  left: 0;
+  top: 49px;
+  width: 100%;
+  height: 3px;
+}
+
+.gl .sunbeam {
+  position: absolute;
+  right: -28px;
+  top: 87px;
+  width: 240px;
+  height: 160px;
+  transform: rotate(14deg);
+  background: linear-gradient(90deg, transparent, rgb(241 210 128 / 19%), transparent);
+  filter: blur(2px);
+}
+
+.gl .plant {
+  position: absolute;
+  left: 24px;
+  bottom: 36px;
+  width: 46px;
+  height: 82px;
+}
+
+.gl .plant-pot {
+  position: absolute;
+  bottom: 0;
+  left: 7px;
+  width: 34px;
+  height: 30px;
+  border: 1.5px solid #9c765e;
+  border-radius: 5px 5px 12px 12px;
+  background: #d6a286;
+}
+
+.gl .plant-stem {
+  position: absolute;
+  left: 22px;
+  bottom: 27px;
+  width: 2px;
+  height: 42px;
+  background: #74875f;
+  transform: rotate(-6deg);
+}
+
+.gl .plant-leaf {
+  position: absolute;
+  width: 23px;
+  height: 14px;
+  border: 1.5px solid #687a58;
+  background: #a7b88a;
+  border-radius: 80% 15% 80% 20%;
+}
+
+.gl .plant-leaf.one {
+  left: 0;
+  top: 16px;
+  transform: rotate(20deg);
+}
+
+.gl .plant-leaf.two {
+  right: 0;
+  top: 29px;
+  transform: scaleX(-1) rotate(12deg);
+}
+
+.gl .plant-leaf.three {
+  left: 6px;
+  top: 39px;
+  transform: rotate(5deg) scale(.8);
+}
+
+.gl .books {
+  position: absolute;
+  left: 12px;
+  bottom: 24px;
+  width: 72px;
+  height: 16px;
+  border: 1.4px solid #9b765f;
+  border-radius: 4px;
+  background: #d7b292;
+  box-shadow: 7px 7px 0 #eee1c0, 7px 7px 0 1.4px #9b8266;
+}
+
+.gl .cushion {
+  position: absolute;
+  right: 24px;
+  bottom: 25px;
+  width: 94px;
+  height: 62px;
+  transform: rotate(5deg);
+  border: 1.5px solid #b89e73;
+  border-radius: 25px 22px 18px 27px;
+  background:
+    linear-gradient(90deg, transparent 47%, rgb(176 149 105 / 22%) 48% 52%, transparent 53%),
+    linear-gradient(transparent 47%, rgb(176 149 105 / 22%) 48% 52%, transparent 53%),
+    #e7d9a7;
+  background-size: 18px 18px;
+}
+
+.gl .cup {
+  position: absolute;
+  width: 34px;
+  height: 27px;
+  border: 1.5px solid #9a795d;
+  border-radius: 4px 4px 12px 12px;
+  background: #fff7e8;
+}
+
+.gl .cup::after {
+  content: "";
+  position: absolute;
+  right: -11px;
+  top: 4px;
+  width: 12px;
+  height: 13px;
+  border: 1.5px solid #9a795d;
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+}
+
+.gl .home-scene > .cup {
+  right: 93px;
+  bottom: 26px;
+}
+
+.gl .steam {
+  position: absolute;
+  right: 101px;
+  bottom: 59px;
+  color: #a98668;
+  font-family: serif;
+  font-size: 22px;
+  letter-spacing: -5px;
+  transform: rotate(-10deg);
+}
+
+.gl .mongle-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+}
+
+/* ── 방 액자 (테이프로 붙인 사진) ── */
+
+.gl .scene-frame {
+  position: relative;
+  margin: 14px 0 20px;
+}
+
+.gl .scene-frame .home-scene {
+  margin: 0;
+  border: var(--memo-line);
+  box-shadow: inset 0 0 38px rgb(150 120 80 / 6%), var(--memo-stack);
+}
+
+.gl .scene-frame::before,
+.gl .scene-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 62px;
+  height: 17px;
+  background: var(--memo-tape), rgb(201 190 217 / 72%);
+  clip-path: polygon(3% 8%, 97% 0, 95% 92%, 5% 100%);
+  pointer-events: none;
+}
+
+.gl .scene-frame::before {
+  top: -7px;
+  left: -14px;
+  transform: rotate(-24deg);
+}
+
+.gl .scene-frame::after {
+  right: -12px;
+  bottom: -4px;
+  transform: rotate(-20deg);
+  background: var(--memo-tape), rgb(236 214 139 / 72%);
+}
+
+/* ── 방 꾸미기 아이템과 축하 연출 ── */
+
+.gl .room-item {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gl .room-item svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.gl .room-garland { top: 10px; left: 14px; width: 112px; }
+.gl .room-rug { bottom: 6px; left: calc(50% - 95px); width: 190px; }
+.gl .room-string_lights { top: 9px; right: 21px; width: 124px; }
+.gl .room-frames { top: 66px; left: 22px; width: 70px; }
+.gl .room-mobile { top: 0; left: calc(50% - 48px); width: 56px; }
+
+.gl .room-bulbs ellipse:nth-child(odd) { animation: bulb-twinkle 2.6s ease-in-out infinite; }
+.gl .room-bulbs ellipse:nth-child(even) { animation: bulb-twinkle 2.6s ease-in-out 1.3s infinite; }
+.gl .room-mobile svg { transform-origin: 50% 0; animation: mobile-sway 5s ease-in-out infinite; }
+.gl .room-item.is-new { animation: room-pop 900ms cubic-bezier(.3, 1.4, .5, 1) 500ms both; }
+
+@keyframes bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+@keyframes mobile-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes room-pop {
+  from { opacity: 0; transform: translateY(-10px) scale(.7); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── 감사가 더해졌을 때의 몽글 ── */
+.gl .mongle-wrap.is-celebrating > div:first-child { animation: mongle-hop 1s ease-in-out 2; }
+
+.gl .mongle-acc.is-new {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: acc-drop 750ms cubic-bezier(.3, 1.5, .5, 1) 300ms both;
+}
+
+@keyframes mongle-hop {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-14px); }
+  50% { transform: translateY(0) scale(1.03, .95); }
+  72% { transform: translateY(-5px); }
+}
+
+@keyframes acc-drop {
+  from { opacity: 0; transform: translateY(-22px) scale(.5) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.gl .celebrate-burst {
+  position: absolute;
+  inset: -10px -20px 30px;
+  pointer-events: none;
+}
+
+.gl .celebrate-burst i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #f3c969;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: burst 1.3s ease-out 350ms both;
+}
+
+.gl .celebrate-burst i:nth-child(1) { left: 6%; top: 30%; }
+.gl .celebrate-burst i:nth-child(2) { left: 24%; top: 0; background: #f5b8c4; animation-delay: 450ms; }
+.gl .celebrate-burst i:nth-child(3) { left: 72%; top: 2%; animation-delay: 550ms; }
+.gl .celebrate-burst i:nth-child(4) { left: 90%; top: 34%; background: #c9e0b4; animation-delay: 420ms; }
+.gl .celebrate-burst i:nth-child(5) { left: 48%; top: -12%; background: #c9bed9; animation-delay: 620ms; }
+
+@keyframes burst {
+  0% { opacity: 0; transform: scale(.2) rotate(0); }
+  35% { opacity: 1; transform: scale(1.15) rotate(30deg); }
+  100% { opacity: 0; transform: scale(.6) translateY(-14px) rotate(70deg); }
+}
+
+.gl .celebrate-note {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 142px;
+  max-width: 190px;
+  padding: 9px 13px 8px;
+  border: 1.5px solid rgb(110 84 66 / 55%);
+  border-radius: 3px 3px 11px 3px;
+  background: #fff3c4;
+  box-shadow: 2px 3px 0 rgb(110 84 66 / 15%);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-align: center;
+  transform: translateX(-50%) rotate(-2deg);
+  animation: note-in 600ms cubic-bezier(.3, 1.4, .5, 1) 900ms both, note-out 600ms ease 7s forwards;
+}
+
+.gl .celebrate-note::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 12px;
+  background: var(--memo-tape), rgb(232 182 159 / 75%);
+  clip-path: polygon(3% 10%, 97% 0, 95% 90%, 5% 100%);
+  transform: rotate(4deg);
+}
+
+.gl .celebrate-note p { margin: 0; }
+.gl .celebrate-note b { font-weight: 700; }
+
+@keyframes note-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) rotate(-6deg) scale(.8); }
+  to { opacity: 1; transform: translateX(-50%) rotate(-2deg); }
+}
+
+@keyframes note-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* ── 감정 좌표 ── */
+
+.gl .affect-preview {
+  position: relative;
+  height: 238px;
+  margin-top: 13px;
+  border: 1px solid rgb(213 199 180 / 62%);
+  border-radius: 22px 18px 24px 19px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 74% 27%, rgb(234 213 139 / 18%), transparent 41%),
+    radial-gradient(circle at 27% 73%, rgb(201 190 217 / 17%), transparent 42%),
+    rgb(255 255 255 / 24%);
+}
+
+.gl .axis-horizontal,
+.gl .axis-vertical {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgb(116 98 84 / 34%);
+  transform: translate(-50%, -50%);
+}
+
+.gl .axis-horizontal { width: calc(100% - 20px); height: 1px; }
+.gl .axis-vertical { width: 1px; height: calc(100% - 52px); }
+
+.gl .axis-horizontal::after,
+.gl .axis-vertical::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid rgb(116 98 84 / 45%);
+  border-right: 1px solid rgb(116 98 84 / 45%);
+}
+
+.gl .axis-horizontal::after { right: -1px; top: -3px; transform: rotate(45deg); }
+.gl .axis-vertical::after { left: -3px; top: -1px; transform: rotate(-45deg); }
+
+.gl .axis-label {
+  position: absolute;
+  z-index: 2;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.gl .axis-top { left: 50%; top: 8px; transform: translateX(-50%); }
+.gl .axis-bottom { left: 50%; bottom: 8px; transform: translateX(-50%); }
+.gl .axis-left { left: 11px; top: 50%; transform: translateY(-140%); }
+.gl .axis-right { right: 13px; top: 50%; transform: translateY(-140%); }
+
+.gl .affect-dot {
+  position: absolute;
+  z-index: 3;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  max-width: 44px;
+  max-height: 44px;
+  min-width: 18px;
+  min-height: 18px;
+  border: 3px solid rgb(255 250 241 / 75%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: var(--dot-color, #d8c7aa);
+  box-shadow: 0 4px 10px rgb(77 61 51 / 10%);
+  font-size: 9px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* ── 감정 체크인 ── */
+.gl .family-face .body { fill: #fff2d8; stroke: #a87958; stroke-width: 2; stroke-linejoin: round; }
+.gl .family-face .face { fill: #725744; stroke: #725744; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gl .family-face .face path:not(.tear) { fill: none; }
+.gl .family-face .accent { stroke: var(--family-color, #d9b754); stroke-width: 2; }
+.gl .family-face .tear { fill: #9cb8d3; stroke: none; }
+
+.gl .mood-range {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mood-color) 0 var(--range-progress), rgb(218 208 194 / 58%) var(--range-progress) 100%);
+  cursor: pointer;
+}
+
+.gl .mood-range::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  appearance: none;
+  border: 4px solid #fffaf1;
+  border-radius: 50%;
+  background: var(--mood-color);
+  box-shadow: 0 2px 8px rgb(76 55 39 / 18%);
+}
+
+.gl .mood-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 4px solid #fffaf1;
+  border-radius: 50%;
+  background: var(--mood-color);
+  box-shadow: 0 2px 8px rgb(76 55 39 / 18%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl .mongle-wrap.is-celebrating > div:first-child,
+  .gl .mongle-acc.is-new,
+  .gl .celebrate-burst i,
+  .gl .room-item.is-new,
+  .gl .room-bulbs ellipse,
+  .gl .room-mobile svg { animation: none; }
+}
+
+/* 방 오른쪽 위에 핀으로 꽂은 쪽지 */
+.gl .closet-button {
+  position: absolute;
+  z-index: 4;
+  top: -14px;
+  right: 18px;
+  padding: 6px 13px 6px 26px;
+  border: var(--memo-line);
+  border-radius: 9px 9px 12px 12px;
+  background: #fff3c4;
+  box-shadow: 2px 3px 0 rgb(110 84 66 / 18%);
+  color: var(--ink);
+  font-size: 14px;
+  transform: rotate(2deg);
+}
+
+.gl .closet-button::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #6e5442;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 1.4px, transparent 1.8px), #ee9c92;
+}
+
+.gl .closet-button:active { transform: rotate(2deg) translateY(1px); }

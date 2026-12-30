@@ -1,13 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-export type ThemeMode = "light" | "dark";
 export type FeedbackTone = "sharp" | "gentle";
 
 export interface AppSettings {
-  dailyReminder: boolean;
-  theme: ThemeMode;
   feedbackTone: FeedbackTone;
 }
 
@@ -15,9 +12,7 @@ const STORAGE_KEY = "hl_journal_settings";
 const CHANGE_EVENT = "hl-settings-change";
 
 const DEFAULTS: AppSettings = {
-  dailyReminder: false,
-  theme: "light",
-  feedbackTone: "sharp",
+  feedbackTone: "gentle",
 };
 
 let cachedRaw: string | null | undefined;
@@ -47,15 +42,6 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/**
- * Toggles `html.dark` so Tailwind `dark:` utilities apply (darkMode: "class").
- * Not setting `color-scheme` yet: without dark styles it would only darken
- * native controls (inputs, scrollbars) on the light UI.
- */
-function applyTheme(theme: ThemeMode) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-}
-
 export function clearSettings() {
   localStorage.removeItem(STORAGE_KEY);
   window.dispatchEvent(new Event(CHANGE_EVENT));
@@ -63,8 +49,6 @@ export function clearSettings() {
 
 export function useSettings() {
   const settings = useSyncExternalStore(subscribe, getSettings, () => DEFAULTS);
-
-  useEffect(() => { applyTheme(settings.theme); }, [settings.theme]);
 
   const update = useCallback(<K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     const next = { ...getSettings(), [key]: value };

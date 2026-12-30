@@ -38,12 +38,12 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  "not-allowed": "Microphone access is blocked. Allow it in your browser settings to use voice input.",
-  "service-not-allowed": "Voice input isn't allowed on this page.",
+  "not-allowed": "The microphone is blocked. Please allow it in your browser settings.",
+  "service-not-allowed": "Voice input isn’t available on this page.",
   "audio-capture": "No microphone was found.",
-  "no-speech": "Didn't catch that. Try speaking a little closer to the mic.",
+  "no-speech": "We couldn’t hear you. Please speak a little closer to the microphone.",
   network: "Voice input needs an internet connection.",
-  "language-not-supported": "English (US) voice input isn't available in this browser.",
+  "language-not-supported": "English voice input isn’t available in this browser.",
 };
 
 /**
@@ -135,7 +135,7 @@ export function useSpeechRecognition({ onFinal, lang = "en-US", silenceTimeoutMs
 
     recognition.onerror = (event) => {
       if (event.error === "aborted") return; // our own abort / stop
-      setError(ERROR_MESSAGES[event.error] ?? "Voice input stopped unexpectedly. Please try again.");
+      setError(ERROR_MESSAGES[event.error] ?? "Voice input stopped. Please try again.");
     };
 
     recognition.onend = () => {
@@ -153,7 +153,7 @@ export function useSpeechRecognition({ onFinal, lang = "en-US", silenceTimeoutMs
       recognition.start();
     } catch {
       recognitionRef.current = null;
-      setError("Couldn't start voice input. Please try again.");
+      setError("Voice input couldn’t start. Please try again.");
     }
   }, [lang, resetSilenceTimer]);
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MIN_CHARS = 20;
+const MIN_CHARS = 12;
 
 /**
  * Debounced live hashtag suggestions for the journal textarea.

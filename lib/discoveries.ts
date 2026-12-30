@@ -31,9 +31,9 @@ export interface DiscoveryTheme {
 export const THEMES: DiscoveryTheme[] = [
   {
     id: "talk",
-    clue: "대화",
-    title: "대화에서 힘을 얻는 사람",
-    line: "편하게 이야기 나누고 이해받는 순간에 자주 감사했어요.",
+    clue: "Conversation",
+    title: "someone who finds strength in conversation",
+    line: "I often felt grateful when I could talk freely and feel understood.",
     lenses: [
       "relationship.open_conversation",
       "relationship.being_understood",
@@ -43,9 +43,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "together",
-    clue: "함께하는 시간",
-    title: "함께일 때 빛나는 사람",
-    line: "같이 웃고, 곁에 있고, 다시 이어지는 순간에 자주 감사했어요.",
+    clue: "Time together",
+    title: "someone who shines around others",
+    line: "I often felt grateful for laughing together, being close, and reconnecting.",
     lenses: [
       "relationship.shared_presence",
       "relationship.shared_energy",
@@ -55,9 +55,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "warmth",
-    clue: "받은 다정함",
-    title: "다정함을 알아보는 사람",
-    line: "누군가 나를 챙겨 준 마음과 수고를 잘 알아차려요.",
+    clue: "Kindness received",
+    title: "someone who notices kindness",
+    line: "I am quick to notice the care and effort people put in for me.",
     lenses: [
       "relationship.being_remembered",
       "relationship.time_given",
@@ -67,16 +67,16 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "giving",
-    clue: "나눈 다정함",
-    title: "곁을 챙기는 따뜻한 사람",
-    line: "내가 누군가에게 힘이 되고 마음을 표현한 순간을 소중히 여겨요.",
+    clue: "Kindness given",
+    title: "someone who looks after people",
+    line: "I treasure the moments when I helped someone or showed that I care.",
     lenses: ["value.care", "value.contribution"],
   },
   {
     id: "focus",
-    clue: "몰입과 성취",
-    title: "차근차근 몰입하는 장인",
-    line: "하나에 빠져들고, 조금씩 해내고, 인정받는 순간에 자주 감사했어요.",
+    clue: "Focus and achievement",
+    title: "a craftsperson who takes it step by step",
+    line: "I often felt grateful for being absorbed, making progress, and being recognized.",
     lenses: [
       "activity.absorption",
       "environment.focus",
@@ -87,9 +87,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "explore",
-    clue: "새로움과 도전",
-    title: "설렘을 따라가는 탐험가",
-    line: "새로운 곳과 배움, 용기 낸 순간에 자주 감사했어요.",
+    clue: "Newness and challenge",
+    title: "an explorer who follows excitement",
+    line: "I often felt grateful for new places, for learning, and for being brave.",
     lenses: [
       "relationship.shared_discovery",
       "environment.discovery",
@@ -100,9 +100,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "joy",
-    clue: "작은 즐거움",
-    title: "작은 기쁨 수집가",
-    line: "맛, 소리, 분위기, 추억 같은 작은 즐거움을 잘 음미해요.",
+    clue: "Small pleasures",
+    title: "a collector of small joys",
+    line: "I savor small pleasures like tastes, sounds, moods, and memories.",
     lenses: [
       "activity.savoring",
       "activity.sensory_pleasure",
@@ -112,9 +112,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "rest",
-    clue: "쉼과 여유",
-    title: "쉼표를 아는 사람",
-    line: "자연과 여유, 잠깐 멈추는 시간에 자주 감사했어요.",
+    clue: "Rest and space",
+    title: "someone who knows when to pause",
+    line: "I often felt grateful for nature, for spare time, and for short breaks.",
     lenses: [
       "environment.nature",
       "value.balance",
@@ -124,9 +124,9 @@ export const THEMES: DiscoveryTheme[] = [
   },
   {
     id: "self",
-    clue: "나를 돌봄",
-    title: "나를 다독일 줄 아는 사람",
-    line: "마음이 놓이고, 나를 이해하고, 내 속도를 지키는 순간을 잘 알아차려요.",
+    clue: "Caring for myself",
+    title: "someone who can comfort themselves",
+    line: "I notice when I feel at ease, understand myself, and keep my own pace.",
     lenses: [
       "self.support",
       "self.compassion",
@@ -173,7 +173,7 @@ function toDateString(value: string | Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Category (사람/장소/활동/감정/나) for a given lensId */
+/** Category (People/Places/Activities/Feelings/Me) for a given lensId */
 export function categoryOf(lensId: string): string {
   const family = LENS_FAMILY[lensId];
   return family ? FAMILY_TO_CATEGORY[family] : "";
@@ -186,10 +186,10 @@ export function themeOf(lensId: string): string {
 
 /**
  * Returns the count of each user-facing category across all entries,
- * sorted by the canonical display order: 사람, 장소, 활동, 감정, 나.
+ * sorted by the canonical display order: People, Places, Activities, Feelings, Me.
  */
 export function footprints(entries: SavorEntry[]): Array<[string, number]> {
-  const CATEGORY_ORDER = ["사람", "장소", "활동", "감정", "나"];
+  const CATEGORY_ORDER = ["People", "Places", "Activities", "Feelings", "Me"];
   const counts = new Map<string, number>();
 
   for (const entry of entries) {

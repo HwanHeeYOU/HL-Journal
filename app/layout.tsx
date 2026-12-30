@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Lora } from "next/font/google";
+import { Gowun_Dodum } from "next/font/google";
 import "./globals.css";
+import "./gratitude-lens.css";
 
-// Serif for display titles (font-serif) — self-hosted by next/font, no runtime request to Google
-const lora = Lora({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
+// Gratitude Lens와 같은 한글 글꼴. next/font가 빌드할 때 받아 두므로 사용자는 Google에 접속하지 않는다
+const gowun = Gowun_Dodum({ weight: "400", subsets: ["latin"], variable: "--font-gowun", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "HL Journal",
-  description: "Generative AI Journaling for mental wellness",
+  description: "A gratitude journal that helps you savor the good days and see the hard days another way",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={lora.variable}>
-      <body>{children}</body>
+    <html lang="en" className={gowun.variable}>
+      <body className="gl">{children}</body>
     </html>
   );
 }

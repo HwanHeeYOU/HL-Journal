@@ -17,10 +17,29 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // 로그인 (v2). 예전 익명 사용자 행이 남아 있어도 되도록 모두 선택 값이다.
+  email        String? @unique
+  name         String?
+  passwordHash String?
+
+  sessions         Session[]
   entries          JournalEntry[]
   checkIns         MoodCheckIn[]
   reflectChoiceLogs ReflectChoiceLog[]
   mongleProfile    MongleProfile?
+}
+
+// ─── Session (v2 login) ──────────────────────────────────────────────────────
+// id는 쿠키 토큰의 SHA-256 해시. 토큰 원본은 저장하지 않는다.
+model Session {
+  id        String   @id
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // ─── Mood Check-in (page 1 — before writing) ─────────────────────────────────
@@ -61,11 +80,14 @@ model JournalEntry {
   tags    String[]
   status  EntryStatus @default(DRAFT)
 
+  // 사용자의 현지 날짜 "YYYY-MM-DD". 달력은 이 값으로 묶는다 (createdAt은 UTC라 자정 근처에서 어긋남)
+  occurredOn String?
+
   // Optional link back to the mood check-in that preceded this entry
   checkInId String?      @unique
   checkIn   MoodCheckIn? @relation(fields: [checkInId], references: [id])
 
-  // Direction chosen by the user after saving (null = not yet chosen)
+  // v2: AI가 고른 방향. 사용자가 "다른 쪽으로 볼래요"를 누르면 바뀐다 (null = 아직 답변 없음)
   direction ReflectDirection?
 
   // User's own note when choosing Savor (optional, max 280 chars at API level)
@@ -97,6 +119,10 @@ model CBTInsight {
   //           whyItRelates, reflectionQuestion }]
   bookInsights Json
 
+  // 사용자가 마지막 검토에서 확정한 문장과 시각 (v2)
+  confirmedText String?
+  confirmedAt   DateTime?
+
   entryId String       @unique
   entry   JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 }
@@ -122,6 +148,10 @@ model SavorResult {
   // User's confirmed answer to the savor question (set via PATCH /api/savor)
   confirmedAnswer String?
 
+  // 사용자가 마지막 검토에서 확정한 문장과 시각 (v2)
+  confirmedText String?
+  confirmedAt   DateTime?
+
   entryId String       @unique
   entry   JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 }
@@ -135,7 +165,7 @@ model ReflectChoiceLog {
 
   entryId String
 
-  // Direction the user tapped first
+  // v2: AI가 처음 고른 방향 (v1: 사용자가 처음 누른 방향)
   chosenDirection ReflectDirection
   // Direction after any correction (null if unchanged)
   finalDirection  ReflectDirection?
@@ -143,6 +173,9 @@ model ReflectChoiceLog {
   // Did the user reject the AI suggestion (e.g. regenerated, switched direction)?
   rejected     Boolean @default(false)
   rejectReason String?
+
+  // v2: AI가 방향을 고른 근거 — { source, good[], hard[], scores }
+  routing Json?
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
